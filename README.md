@@ -3,8 +3,8 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/voxora">npm</a> ·
   <a href="https://garfield-wuu.github.io/Voxora/"><b>Try it live</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/playground.html">Download the playground</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/playground.html">Download the playground</a> ·
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/README.zh-CN.md">简体中文</a>
 </p>
 
 # Voxora
@@ -30,10 +30,10 @@ Follow https://garfield-wuu.github.io/Voxora/llms.txt to add Voxora particle cap
 Install once, then choose [React](#react), [Vue](#vue) or the browser example below.
 
 ```sh
-npm install voxora@^0.2.0
+npm install voxora
 ```
 
-If your registry has not synced [v0.2.0](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.0), download `voxora-0.2.0.tgz` and run `npm install ./voxora-0.2.0.tgz`.
+If your registry has not synced [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1), download `voxora-0.2.1.tgz` and run `npm install ./voxora-0.2.1.tgz`.
 
 Paste this into your browser entry module and start the app. Type in the input to see particles form words. No microphone or API key needed.
 
@@ -48,7 +48,7 @@ input.oninput = () => { caption.transcript = input.value }
 document.body.append(input, caption)
 ```
 
-Already streaming text? Pass the **full current sentence** to `transcript` on every update. For plain HTML, skip npm, download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) beside your page and serve this HTML over HTTP.
+Already streaming text? Pass the **full current sentence** to `transcript` on every update. For plain HTML, skip npm, download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora.js) beside your page and serve this HTML over HTTP.
 
 ```html
 <script type="module" src="./voxora.js"></script>
@@ -139,7 +139,7 @@ The local demo below transcribes a synthetic Mandarin sentence as it plays. The 
 
 ![A Chinese transcript forming from live audio samples](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/speech.gif)
 
-[Run the local speech example](examples/local/) to try a microphone or an audio file with an English/Chinese recognizer. It downloads a model on first use. The standalone playground uses text alone. The component never requests microphone access, stores recordings or sends network requests.
+[Run the local speech example](https://github.com/Garfield-Wuu/Voxora/tree/main/examples/local) to try a microphone or an audio file with an English/Chinese recognizer. It downloads a model on first use. The standalone playground uses text alone. The component never requests microphone access, stores recordings or sends network requests.
 
 ## Component API
 
@@ -179,4 +179,4 @@ Open http://127.0.0.1:4180/ or double-click `dist/playground.html` after buildin
 
 The renderer targets short, left-to-right captions. Send sentence-sized segments and reset between turns for long sessions. Complex script shaping and right-to-left layout are not yet supported. Browser tests run in Chromium.
 
-[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+[Contributing](https://github.com/Garfield-Wuu/Voxora/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/Garfield-Wuu/Voxora/blob/main/CHANGELOG.md) · [MIT license](https://github.com/Garfield-Wuu/Voxora/blob/main/LICENSE)

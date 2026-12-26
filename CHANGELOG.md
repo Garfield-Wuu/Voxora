@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Put a one-line coding agent prompt and a runnable Quick Start in both READMEs.
+- Export English and Chinese prompts with custom settings from the playground. The transcript stays private.
+- Link directly to the integration guide, examples and release files from npm.
+- The component API and rendering are unchanged.
+
 ## 0.2.0
 
 - Switched the distribution name from @garfield-wuu/voxora to voxora. Update imports when moving from the 0.1.0 GitHub tarball.

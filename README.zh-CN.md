@@ -3,8 +3,8 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/voxora">npm</a> ·
   <a href="https://garfield-wuu.github.io/Voxora/"><b>在线体验</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/playground.html">下载离线演示</a> ·
-  <a href="README.md">English</a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/playground.html">下载离线演示</a> ·
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/README.md">English</a>
 </p>
 
 # Voxora
@@ -30,10 +30,10 @@ Voxora 是一个没有运行时依赖的 Web Component。你可以把它放进�
 在项目目录里安装一次，然后选 [React](#react)、[Vue](#vue) 或下面的原生 JavaScript 示例。
 
 ```sh
-npm install voxora@^0.2.0
+npm install voxora
 ```
 
-如果镜像还没有同步 [v0.2.0](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.0)，可以下载 `voxora-0.2.0.tgz`，执行 `npm install ./voxora-0.2.0.tgz`。
+如果镜像还没有同步 [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1)，可以下载 `voxora-0.2.1.tgz`，执行 `npm install ./voxora-0.2.1.tgz`。
 
 把这段代码粘贴到打包项目的浏览器入口。启动应用，输入文字，就能看到粒子聚成字幕。无需麦克风或 API 密钥。
 
@@ -48,7 +48,7 @@ input.oninput = () => { caption.transcript = input.value }
 document.body.append(input, caption)
 ```
 
-如果已有语音识别或聊天消息流，每次把**当前完整句子**传给 `transcript`。纯 HTML 项目可跳过安装，下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) 放在页面旁，通过 HTTP 打开下面的 HTML。
+如果已有语音识别或聊天消息流，每次把**当前完整句子**传给 `transcript`。纯 HTML 项目可跳过安装，下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora.js) 放在页面旁，通过 HTTP 打开下面的 HTML。
 
 ```html
 <script type="module" src="./voxora.js"></script>
@@ -137,7 +137,7 @@ npm ci
 npm start
 ```
 
-打开 http://127.0.0.1:4181/ ，选择 **Use mic** 或 **Audio file**。[本地识别示例说明](examples/local/)
+打开 http://127.0.0.1:4181/ ，选择 **Use mic** 或 **Audio file**。[本地识别示例说明](https://github.com/Garfield-Wuu/Voxora/tree/main/examples/local)
 
 ## 组件接口
 
@@ -175,4 +175,4 @@ npm run demo
 
 打开 http://127.0.0.1:4180/ 体验文字版。长对话建议按句分段，在回合间调用 `reset()`。当前主要面向从左至右的短字幕，暂未支持复杂连写和从右至左排版。自动化浏览器测试使用 Chromium。
 
-[参与贡献](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
+[参与贡献](https://github.com/Garfield-Wuu/Voxora/blob/main/CONTRIBUTING.md) · [更新记录](https://github.com/Garfield-Wuu/Voxora/blob/main/CHANGELOG.md) · [MIT 许可证](https://github.com/Garfield-Wuu/Voxora/blob/main/LICENSE)

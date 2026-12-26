@@ -1,6 +1,6 @@
 {
   "name": "voxora",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Streaming voice captions with particle animation for React, Vue and Web Components.",
   "license": "MIT",
   "type": "module",

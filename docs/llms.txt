@@ -4,9 +4,9 @@ Voxora renders animated captions in the browser. Text alone works. Keep the exis
 
 ## Install once
 
-In the target app workspace, add `voxora@^0.2.0` with its package manager. For example, run `npm install voxora@^0.2.0`. Choose **one** adapter based on the installed framework. The adapters ship in the same package. Keep the app's framework version.
+In the target app workspace, add `voxora@^0.2.1` with its package manager. For example, run `npm install voxora`. Choose **one** adapter based on the installed framework. The adapters ship in the same package. Keep the app's framework version.
 
-If the registry cannot resolve 0.2.0, install the official release archive with `npm install https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora-0.2.0.tgz`.
+If the registry cannot resolve 0.2.1, install the official release archive with `npm install https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora-0.2.1.tgz`.
 
 ### React 18 or 19
 
@@ -36,7 +36,7 @@ defineProps<{ text: string }>()
 
 ### Other browser apps
 
-With a bundler, import `'voxora'` in the client entry point and run this after the target container mounts. In plain HTML, skip npm and load [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) locally with `<script type="module" src="./voxora.js"></script>` and use `<voxora-caption>` directly.
+With a bundler, import `'voxora'` in the client entry point and run this after the target container mounts. In plain HTML, skip npm and load [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora.js) locally with `<script type="module" src="./voxora.js"></script>` and use `<voxora-caption>` directly.
 
 ```js
 import 'voxora'
