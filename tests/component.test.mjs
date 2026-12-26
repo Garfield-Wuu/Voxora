@@ -1,0 +1,130 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const url = new URL('../dist/playground.html', import.meta.url).href
+let browser
+before(async () => {
+  browser = await chromium.launch()
+})
+after(async () => {
+  await browser?.close()
+})
+async function open(t, width = 1150, reducedMotion = 'no-preference') {
+  const page = await browser.newPage({
+    viewport: { width, height: 900 },
+    reducedMotion,
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => {
+    if (!req.url().startsWith('file:')) errors.push(req.url())
+  })
+  t.after(async () => {
+    await page.close()
+    assert.deepEqual(errors, [])
+  })
+  await page.goto(url)
+  await page.waitForFunction(
+    () => customElements.get('voxora-caption') !== undefined,
+    null,
+    { timeout: 5000 },
+  )
+  return page
+}
+test('both variants render, update independently, pause and reset', async (t) => {
+  const p = await open(t)
+  const pixels = () =>
+    p.evaluate(() =>
+      Array.from(document.querySelectorAll('voxora-caption'), (e) =>
+        e.shadowRoot.querySelector('canvas').toDataURL(),
+      ),
+    )
+  await p.waitForTimeout(400)
+  const first = await pixels()
+  assert.notEqual(first[0], first[1])
+  await p.click('#pause')
+  const frozen = await pixels()
+  await p.waitForTimeout(200)
+  assert.deepEqual(await pixels(), frozen)
+  await p.click('#pause')
+  await p.waitForTimeout(200)
+  assert.notDeepEqual(await pixels(), frozen)
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const [a, b] = document.querySelectorAll('voxora-caption')
+      a.transcript = 'turn on the light'
+      a.transcript = 'turn on the lights'
+      b.reset()
+      return [a.shadowRoot.querySelector('span').textContent, b.transcript]
+    }),
+    ['turn on the lights', ''],
+  )
+})
+test('reduced motion, hostile text, long CJK input and phone layout', async (t) => {
+  const p = await open(t, 320, 'reduce')
+  const value = '<svg onload=alert(1)>🌙今天想看海。'.repeat(7)
+  await p.fill('#phrase', value)
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const el = document.querySelector('voxora-caption')
+      return [
+        document.documentElement.scrollWidth <= innerWidth,
+        el.transcript,
+        el.shadowRoot.querySelector('svg'),
+      ]
+    }),
+    [true, value, null],
+  )
+  const pixels = () =>
+    p
+      .locator('voxora-caption')
+      .first()
+      .locator('canvas')
+      .evaluate((el) => el.toDataURL())
+  const before = await pixels()
+  await p.waitForTimeout(150)
+  assert.equal(await pixels(), before)
+  await p.click('#sample')
+  assert.notEqual(await pixels(), before)
+})
+test('PCM input, audio decay, detach and reconnect', async (t) => {
+  const p = await open(t)
+  const energy = () =>
+    p.evaluate(() => {
+      const c = document
+        .querySelector('voxora-caption')
+        .shadowRoot.querySelector('canvas')
+      const data = c
+        .getContext('2d')
+        .getImageData(0, c.height * 0.45, c.width, c.height * 0.55).data
+      let sum = 0
+      for (let i = 3; i < data.length; i += 4) sum += data[i]
+      return sum
+    })
+  await p.evaluate(() => {
+    const el = document.querySelector('voxora-caption')
+    el.reset()
+    const parent = el.parentNode
+    el.remove()
+    parent.append(el)
+    el.pushAudio(new Float32Array())
+  })
+  await p.waitForTimeout(130)
+  const quiet = await energy()
+  await p.evaluate(() => {
+    window.feed = setInterval(
+      () =>
+        document
+          .querySelector('voxora-caption')
+          .pushAudio(new Float32Array(512).fill(0.3)),
+      20,
+    )
+  })
+  await p.waitForTimeout(330)
+  const loud = await energy()
+  assert(loud > quiet * 2)
+  await p.evaluate(() => clearInterval(window.feed))
+  await p.waitForTimeout(850)
+  assert((await energy()) < loud / 2)
+})

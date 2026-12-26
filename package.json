@@ -1,0 +1,35 @@
+{
+  "name": "@garfield-wuu/voxora",
+  "version": "0.1.0",
+  "description": "A Web Component that turns streaming transcripts and audio into animated ASCII or dot-matrix captions.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Garfield-Wuu/Voxora.git"
+  },
+  "files": [
+    "dist/voxora.js",
+    "dist/index.d.ts",
+    "README.zh-CN.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/voxora.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && tsc -p examples/local && node build.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "demo": "npm run build && node demo.mjs",
+    "pages": "npm run build && node -e \"require('node:fs').copyFileSync('dist/playground.html','docs/index.html')\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
+  }
+}

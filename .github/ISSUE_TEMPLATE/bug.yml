@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a rendering or transcription problem
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Caption component
+        - Playground
+        - Local speech example
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce it?
+      description: Include a minimal snippet, synthetic input, expected behavior and what actually happened. Please omit private speech, transcripts and credentials.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, browser, OS and device
+    validations:
+      required: true

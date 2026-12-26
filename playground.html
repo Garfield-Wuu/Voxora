@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxora · Voice in motion</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0c0c0d;color:#fafafa;--accent:#ff563e}
+body{max-width:1240px;margin:auto;padding:0 5vw}
+header,footer,.row,.buttons,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:84px;border-bottom:1px solid #272729}
+header b{font-size:25px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}
+header b:before{content:"";width:11px;height:11px;background:var(--accent);border-radius:50%}
+a{color:#ccc;text-decoration:none}a:hover{color:white;text-decoration:underline}
+h1{font-size:clamp(42px,6vw,78px);margin:7vh 0 12px;line-height:1.06;letter-spacing:-.047em;font-weight:550}
+p{color:#b2b2b7;max-width:620px;margin:0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:6vh 0 34px}
+figure{margin:0;min-width:0}
+figcaption,footer,#notice,label{font:13px/1.5 ui-monospace,monospace;color:#a7a7ae}
+figcaption{margin:0 0 12px}figcaption span{color:#ddd}
+button,input{font:inherit;color:inherit}
+button{border-radius:24px;cursor:pointer;padding:10px 18px;border:1px solid #3a3a3d;background:transparent}
+button:hover{background:#262629}
+button:disabled{opacity:.45;cursor:default}
+#replay{background:#fafafa;color:#151515;border-color:#fafafa;font-weight:550}
+#replay:hover{background:#dedede}
+input[type=text]{display:block;width:100%;background:#171719;border:1px solid #343438;border-radius:12px;padding:16px 18px;font-size:18px;margin:8px 0 18px}
+input[type=range]{accent-color:var(--accent);width:126px;vertical-align:middle;margin:0 10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.buttons,.row{flex-wrap:wrap}
+#notice{margin-top:15px;min-height:40px}
+footer{border-top:1px solid #272729;padding:24px 0;margin-top:5vh;flex-wrap:wrap}
+output{color:#eee}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:18px;margin:26px 0}header{height:64px}h1{margin:28px 0 10px}button{padding:9px 14px}.row{gap:20px}figcaption{margin-bottom:6px}footer{margin-top:22px}.buttons{gap:7px}}
+</style>
+<!--component-->
+</head>
+<body>
+<header><b>Voxora</b><a href="https://github.com/Garfield-Wuu/Voxora">GitHub ↗</a></header>
+<main>
+<h1>Voice in motion.</h1>
+<p>Watch particles turn into words. Edit the transcript to see how both styles respond to the same input.</p>
+<section aria-label="Caption previews">
+<figure><figcaption><span>01 / ASCII</span></figcaption><voxora-caption variant="ascii"></voxora-caption></figure>
+<figure><figcaption><span>02 / Dot matrix</span></figcaption><voxora-caption aria-hidden="true"></voxora-caption></figure>
+</section>
+<label for="phrase">Transcript</label>
+<input id="phrase" type="text" maxlength="220" autocomplete="off" value="Find a quiet place to watch the sunrise tomorrow.">
+<div class="row">
+<div class="buttons"><button id="replay">Replay</button><button id="pause">Pause</button><button id="sample">Next phrase</button><!--local--></div>
+<label>Particles<input id="density" type="range" min="0" max="3" value="1" step=".1"><output id="value">1.0×</output></label>
+</div>
+<p id="notice" role="status">Text mode · No microphone or network access needed.</p>
+</main>
+<footer><span>Voxora / Web Component</span><a href="https://github.com/Garfield-Wuu/Voxora#quick-start">Integration guide ↗</a></footer>
+<script type="module">
+const $=id=>document.getElementById(id)
+const captions=[...document.querySelectorAll('voxora-caption')]
+const phrase=$('phrase')
+const examples=[phrase.value,'晚风吹过屋顶，城市的灯一盏一盏亮起来。','Bring the drums down a little, and let the voice come through.','Voxora · 让每一个字都有自己的轨迹。']
+let index=0
+function update(){for(const view of captions)view.transcript=phrase.value}
+function pause(value){
+  for(const view of captions)view.paused=value
+  $('pause').textContent=value?'Resume':'Pause'
+}
+function replay(){
+  pause(false)
+  for(const view of captions)view.reset()
+  update()
+}
+phrase.oninput=e=>{if(!e.isComposing)update()}
+phrase.addEventListener('compositionend',update)
+$('replay').onclick=replay
+$('sample').onclick=()=>{phrase.value=examples[++index%examples.length];replay()}
+$('pause').onclick=()=>pause(!captions[0].paused)
+$('density').oninput=e=>{
+  $('value').textContent=Number(e.target.value).toFixed(1)+'×'
+  for(const view of captions)view.setAttribute('density',e.target.value)
+}
+await customElements.whenDefined('voxora-caption')
+replay()
+// local-input
+</script>
+</body>
+</html>

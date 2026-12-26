@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxora · Voice in motion</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0c0c0d;color:#fafafa;--accent:#ff563e}
+body{max-width:1240px;margin:auto;padding:0 5vw}
+header,footer,.row,.buttons,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:84px;border-bottom:1px solid #272729}
+header b{font-size:25px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}
+header b:before{content:"";width:11px;height:11px;background:var(--accent);border-radius:50%}
+a{color:#ccc;text-decoration:none}a:hover{color:white;text-decoration:underline}
+h1{font-size:clamp(42px,6vw,78px);margin:7vh 0 12px;line-height:1.06;letter-spacing:-.047em;font-weight:550}
+p{color:#b2b2b7;max-width:620px;margin:0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:6vh 0 34px}
+figure{margin:0;min-width:0}
+figcaption,footer,#notice,label{font:13px/1.5 ui-monospace,monospace;color:#a7a7ae}
+figcaption{margin:0 0 12px}figcaption span{color:#ddd}
+button,input{font:inherit;color:inherit}
+button{border-radius:24px;cursor:pointer;padding:10px 18px;border:1px solid #3a3a3d;background:transparent}
+button:hover{background:#262629}
+button:disabled{opacity:.45;cursor:default}
+#replay{background:#fafafa;color:#151515;border-color:#fafafa;font-weight:550}
+#replay:hover{background:#dedede}
+input[type=text]{display:block;width:100%;background:#171719;border:1px solid #343438;border-radius:12px;padding:16px 18px;font-size:18px;margin:8px 0 18px}
+input[type=range]{accent-color:var(--accent);width:126px;vertical-align:middle;margin:0 10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.buttons,.row{flex-wrap:wrap}
+#notice{margin-top:15px;min-height:40px}
+footer{border-top:1px solid #272729;padding:24px 0;margin-top:5vh;flex-wrap:wrap}
+output{color:#eee}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:18px;margin:26px 0}header{height:64px}h1{margin:28px 0 10px}button{padding:9px 14px}.row{gap:20px}figcaption{margin-bottom:6px}footer{margin-top:22px}.buttons{gap:7px}}
+</style>
+<script type="module">var f=t=>Math.max(0,Math.min(1,t)),y=t=>f(t)**2*(3-2*f(t));function p(t){let e=Math.imul(t^t>>>16,2146121005);return e=Math.imul(e^e>>>15,2221713035),((e^e>>>16)>>>0)/4294967296}var k="300 20px system-ui, sans-serif",S=document.createElement("canvas");S.width=80;S.height=36;var x=S.getContext("2d",{willReadFrequently:!0});x.font=k;var z=new Intl.Segmenter(void 0,{granularity:"grapheme"}),G=t=>Array.from(z.segment(t),e=>e.segment),I=t=>x.measureText(t).width,E=t=>Math.exp(-.5*t*t);function B(t){x.clearRect(0,0,80,36),x.fillText(t,4,25);let e=x.getImageData(0,0,80,36).data,s=[];for(let i=0;i<e.length/4;i++)e[i*4+3]>82&&s.push([i%80-3.5,Math.floor(i/80)-24.5]);return s}var M=class{t=0;level=0;brightness=0;center=360;target=0;tone=0;typed=!0;spread=1;amplitude=1;flight=.47;density=1;lastAudio=-10;hint="Listening...";glyphs=[];flights=[];rows=0;scroll=0;serial=0;audio(e){if(!e.length)return;this.typed=!1,this.lastAudio=this.t;let s=0,i=0;for(let a=0;a<e.length;a++)s+=e[a]**2,a&&(i+=(e[a]-e[a-1])**2);let n=10*Math.log10(s/e.length+1e-10);this.target=Number.isFinite(n)?f((n+58)/41):0,this.tone=Number.isFinite(i)?f(Math.sqrt(i/(s+1e-8))*2):0}update(e){let s=G(e.replace(/\s+/gu," ").trimStart()),i=0;for(;i<s.length&&this.glyphs[i]?.char===s[i];)i++;if(i===s.length&&i===this.glyphs.length)return;s.length-i>100&&(i=0),this.glyphs.length=i;let n=new Set(this.glyphs);this.flights=this.flights.filter(r=>n.has(r.g));let a=Math.min(this.typed?.075:.035,(this.typed?4:.32)/Math.max(1,s.length-i)),l=Math.max(this.t,Math.min(this.t+.25,(this.glyphs.at(-1)?.start??-1)+a));for(let r=i;r<s.length;r++){let o=s[r],d=I(o),h={char:o,w:d,x:0,row:0,start:l,seed:++this.serial*101};if(this.glyphs.push(h),o===" "||r<s.length-100)continue;let g=B(o);if(g.length)for(let m=0;m<Math.max(14,Math.round(d*(d>=19?2.55:1.65)));m++){let b=h.seed+m,[v,R]=g[Math.floor(p(b)*g.length)];this.flights.push({g:h,seed:b,dx:v,dy:R,launch:l+p(b+510)*.12,flight:this.flight*(.65+.38*p(b+310))})}l+=a}let u=0,c=91;for(let r=0;r<this.glyphs.length;r++){let o=this.glyphs[r];if(/[a-z0-9]/i.test(o.char)&&!/[a-z0-9]/i.test(s[r-1]??"")){let d=0;for(let h=r;h<s.length&&/[a-z0-9'-]/i.test(s[h]);h++)d+=this.glyphs[h].w;d<=461&&c+d>552&&(u++,c=91)}c+o.w>552&&(u++,c=91),o.x=c,o.row=u,(o.char!==" "||c!==91)&&(c+=o.w)}}step(e){this.t+=e,!this.typed&&this.t-this.lastAudio>.14&&(this.target=0),this.typed&&(this.target=this.flights.length?.68+.2*Math.sin(this.t*16)+.09*Math.sin(this.t*33):0);let s=(n,a,l)=>n+(a-n)*(1-Math.exp(-e/l));this.level=s(this.level,this.target,this.target>this.level?.037:.15),this.brightness=s(this.brightness,this.tone,.08),this.center=360+this.level*(29*Math.sin(3.72*this.t)+17*Math.sin(6.21*this.t)+32*(this.brightness-.4)),this.flights=this.flights.filter(n=>this.t<n.launch+n.flight+.19);let i=0;for(let n of this.glyphs)n.start<=this.t+.03&&(i=n.row);this.rows=Math.max(0,i-1),this.scroll=s(this.scroll,this.rows,.066)}settle(){this.flights=[];for(let e of this.glyphs)e.start=this.t-2;this.rows=this.scroll=Math.max(0,(this.glyphs.at(-1)?.row??0)-1),this.target=this.level=0}height(e){let s=this.t,i=(e-this.center)/this.spread,n=44+11*this.brightness+6*Math.sin(s*9),a=E((e-360)/(106*this.spread)),l=E(i/n),u=5*Math.sin(23*s+e*.069)+3*Math.cos(16*s-e*.142)+5*Math.sin(8*s+e*.032),c=a*(10+2*Math.sin(s*3))+this.level*(71*l+25*a+a*u);return Math.min(102,c*this.amplitude)}light(e,s){let i=this.t*2.35+p(e)*12,n=Math.floor(i),a=l=>p(e+l*1021)<.33?1:0;return f(s/6)*(a(n)+(a(n+1)-a(n))*y((i-n)*5))}y(e){return 179+27*(e.row-this.scroll)}get labels(){let e=[];for(let s of this.glyphs){let i=this.y(s);if(s.char===" "||i<166||i>208||s.start>this.t)continue;let n=s.start+this.flight*.82;e.push([s.char,s.x,i,s.w,n-.08,n+.26])}return e}points(){let e=[];for(let s of this.flights){let i=this.t-s.launch;if(i<0||s.g.row<this.rows-1||p(s.seed+811)>this.density/3)continue;let n=s.seed;s.sx===void 0&&(s.sx=this.center+(p(n+71)-.5)*94*this.spread,s.sy=314-this.height(s.sx)+p(n+11)*10);let a=s.g.x+s.dx,l=this.y(s.g)+s.dy,u=s.sx,c=s.sy,r=f(i/s.flight),o=(p(n+421)-.5)*87,d=10+p(n+100)*33,h=(1-y((i-s.flight+.12)/.27))*r,g=u+(a-u)*r+r*(1-r)*o+h*6*Math.sin(n+i*16),m=c+(l-c)*r-r*(1-r)*d*2+h*5*Math.cos(n+i*15),b=r<1?1/(60*s.flight):0,v=y(i/.04)*y((s.flight+.19-i)/.16);e.push({x:g,y:m,vx:(a-u+o*(1-2*r))*b,vy:(l-c-2*d*(1-2*r))*b,r:1+p(n+891)*.63,alpha:v})}return e}};var N=[".,:;i!","1j{}[]rt","xuvmwdbo","8B8MW%$&#S"],F="#fafafa",A=document.createElement("canvas");A.width=A.height=64;var T=A.getContext("2d"),C=T.createRadialGradient(32,32,0,32,32,32);C.addColorStop(0,"#fff");C.addColorStop(.33,"#ffffff55");C.addColorStop(1,"#ffffff00");T.fillStyle=C;T.fillRect(0,0,64,64);function L(t,e,s,i,n){t.globalAlpha=f(n),t.drawImage(A,e-i,s-i,i*2,i*2)}function w(t,e,s,i,n=F){t.fillStyle=n,t.beginPath(),t.arc(e,s,i,0,Math.PI*2),t.fill()}function j(t,e,s,i){let n=s?11.03:6.72;t.font="11px Menlo, monospace",t.textAlign="center",t.textBaseline="middle",t.fillStyle=F;for(let a=-36;a<=36;a++){let l=360.18+a*6.72,u=i.height(l);for(let c=0;c<22;c++){let r=(s?309.14:311.46)-n*c,o=u-c*n;if(o<-5&&(s||o<-27))break;let d=1e3+(a+36)*25+c;if(s){let h=f(o/n);if(!h)continue;let g=p(d+Math.floor(e/7+p(d))*2017),m=f(.59*f(o/18)+.31*g+.32*h),b=N[Math.floor(m*3.99)],v=b[Math.floor(p(d+Math.floor(e/4.7+p(d+77))*311)*b.length)];L(t,l,r,14,.181*h*(.5+.5*m)),t.globalAlpha=f(Math.sqrt(h)*(.63+.24*m)*(.94+.12*g)),t.fillText(v,l,r)}else{let h=i.light(d,o),g=f(o/7);if(!g&&!h)continue;let m=Math.max(g,h);L(t,l,r,12,.056*m+.16*h),h<1&&(t.globalAlpha=.64*g*(1-h),w(t,l,r-1.12,1.02),w(t,l,r+1.12,1.02)),h>0&&(t.globalAlpha=h,w(t,l,r,2.58))}}}t.globalAlpha=1}function O(t,e){for(let{x:s,y:i,vx:n,vy:a,alpha:l,r:u}of e){let c=Math.hypot(n,a);if(c>1){let r=Math.min(.68,14/c),o=t.createLinearGradient(s,i,s-n*r,i-a*r);o.addColorStop(0,"#ffffff59"),o.addColorStop(1,"#ffffff00"),t.globalAlpha=l,t.lineWidth=u*1.45,t.strokeStyle=o,t.beginPath(),t.moveTo(s,i),t.lineTo(s-n*r,i-a*r),t.stroke()}L(t,s,i,7,.14*l),t.globalAlpha=l,w(t,s,i,u+.055)}t.globalAlpha=1}function W(t,e,s){t.textAlign="left",t.font=k,t.textBaseline="alphabetic",t.fillStyle="#808080",s.glyphs.length||t.fillText(s.hint,91,178.8,530),t.fillStyle="#fafafa";for(let[i,n,a,l,u,c]of s.labels){if(e<u)continue;let r=y((e-c+.05)/.075),o=y((e-u)/.32);if(t.save(),t.translate(n,a),r<1){t.globalAlpha=o*(1-r)*.63,t.shadowColor="#fff",t.shadowBlur=5.6,t.shadowOffsetX=t.canvas.width*2,t.fillText(i,-1172,0),t.shadowOffsetX=0,t.shadowBlur=0,t.globalAlpha=o*(1-r)*.5,t.save(),t.beginPath();for(let d=0;d<l;d+=2){let h=p(Math.round(e*13)+d*311+n*1e3);t.rect(d,-16+h*11,2,3+h*8)}t.clip(),t.fillText(i,0,0),t.restore()}t.globalAlpha=.89*r+.085*o*(1-r),t.fillText(i,0,0),t.restore()}t.globalAlpha=1}function P(t,e,s){let i=t.canvas.width/586;t.setTransform(i,0,0,i,-67*i,-136*i),t.clearRect(67,136,586,182),t.save(),j(t,e.t*60,s,e),O(t,e.points()),W(t,e.t,e),t.restore()}var q=class extends HTMLElement{static observedAttributes=["variant","transcript","density","paused","placeholder"];motion=new M;canvas=document.createElement("canvas");context=this.canvas.getContext("2d");accessible=document.createElement("span");media=matchMedia("(prefers-reduced-motion: reduce)");previous=0;request=0;visible=!0;observer=new IntersectionObserver(([e])=>{this.visible=e.isIntersecting,this.sync()});resize=new ResizeObserver(()=>this.fit());constructor(){super();let e=this.attachShadow({mode:"open"}),s=document.createElement("style");s.textContent=`
+      :host{display:block;overflow:hidden;background:var(--voxora-background,#1d1d1d);border-radius:var(--voxora-radius,24px)}
+      :host([hidden]){display:none}
+      canvas{display:block;width:100%;aspect-ratio:586/181}
+      span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    `,this.canvas.setAttribute("aria-hidden","true"),this.accessible.setAttribute("role","status"),e.append(s,this.canvas,this.accessible)}connectedCallback(){this.observer.observe(this),this.resize.observe(this),this.media.addEventListener("change",this.sync),this.fit(),this.sync()}disconnectedCallback(){this.observer.disconnect(),this.resize.disconnect(),this.media.removeEventListener("change",this.sync),this.stop()}get transcript(){return this.getAttribute("transcript")??""}set transcript(e){this.setAttribute("transcript",e)}get variant(){return this.getAttribute("variant")==="ascii"?"ascii":"dots"}set variant(e){this.setAttribute("variant",e)}get paused(){return this.hasAttribute("paused")}set paused(e){this.toggleAttribute("paused",e)}pushAudio(e){!this.paused&&!this.media.matches&&this.motion.audio(e)}reset(){this.motion=new M,this.removeAttribute("transcript"),this.sync()}attributeChangedCallback(e,s,i){s!==i&&(e==="transcript"&&(this.accessible.textContent=this.transcript,this.motion.update(this.transcript)),this.sync())}fit(){let e=Math.min(2344,Math.max(586,Math.round(this.clientWidth*devicePixelRatio)));this.canvas.width=e,this.canvas.height=Math.round(e*181/586),this.paint()}paint(){P(this.context,this.motion,this.variant==="ascii")}stop(){cancelAnimationFrame(this.request),this.request=0,this.previous=0}sync=()=>{this.motion.hint=this.getAttribute("placeholder")??"Listening\u2026";let e=Number(this.getAttribute("density")??1);if(this.motion.density=Number.isFinite(e)?Math.min(3,Math.max(0,e)):1,this.media.matches&&this.motion.settle(),!this.isConnected||!this.visible||this.paused||this.media.matches){this.stop(),this.isConnected&&this.visible&&this.paint();return}this.request||(this.request=requestAnimationFrame(this.tick))};tick=e=>{this.motion.step(this.previous?Math.min(.1,(e-this.previous)/1e3):0),this.previous=e,this.paint(),this.request=requestAnimationFrame(this.tick)}};customElements.get("voxora-caption")||customElements.define("voxora-caption",q);export{q as VoxoraCaption};
+</script>
+</head>
+<body>
+<header><b>Voxora</b><a href="https://github.com/Garfield-Wuu/Voxora">GitHub ↗</a></header>
+<main>
+<h1>Voice in motion.</h1>
+<p>Watch particles turn into words. Edit the transcript to see how both styles respond to the same input.</p>
+<section aria-label="Caption previews">
+<figure><figcaption><span>01 / ASCII</span></figcaption><voxora-caption variant="ascii"></voxora-caption></figure>
+<figure><figcaption><span>02 / Dot matrix</span></figcaption><voxora-caption aria-hidden="true"></voxora-caption></figure>
+</section>
+<label for="phrase">Transcript</label>
+<input id="phrase" type="text" maxlength="220" autocomplete="off" value="Find a quiet place to watch the sunrise tomorrow.">
+<div class="row">
+<div class="buttons"><button id="replay">Replay</button><button id="pause">Pause</button><button id="sample">Next phrase</button><!--local--></div>
+<label>Particles<input id="density" type="range" min="0" max="3" value="1" step=".1"><output id="value">1.0×</output></label>
+</div>
+<p id="notice" role="status">Text mode · No microphone or network access needed.</p>
+</main>
+<footer><span>Voxora / Web Component</span><a href="https://github.com/Garfield-Wuu/Voxora#quick-start">Integration guide ↗</a></footer>
+<script type="module">
+const $=id=>document.getElementById(id)
+const captions=[...document.querySelectorAll('voxora-caption')]
+const phrase=$('phrase')
+const examples=[phrase.value,'晚风吹过屋顶，城市的灯一盏一盏亮起来。','Bring the drums down a little, and let the voice come through.','Voxora · 让每一个字都有自己的轨迹。']
+let index=0
+function update(){for(const view of captions)view.transcript=phrase.value}
+function pause(value){
+  for(const view of captions)view.paused=value
+  $('pause').textContent=value?'Resume':'Pause'
+}
+function replay(){
+  pause(false)
+  for(const view of captions)view.reset()
+  update()
+}
+phrase.oninput=e=>{if(!e.isComposing)update()}
+phrase.addEventListener('compositionend',update)
+$('replay').onclick=replay
+$('sample').onclick=()=>{phrase.value=examples[++index%examples.length];replay()}
+$('pause').onclick=()=>pause(!captions[0].paused)
+$('density').oninput=e=>{
+  $('value').textContent=Number(e.target.value).toFixed(1)+'×'
+  for(const view of captions)view.setAttribute('density',e.target.value)
+}
+await customElements.whenDefined('voxora-caption')
+replay()
+// local-input
+</script>
+</body>
+</html>
