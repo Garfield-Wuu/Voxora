@@ -13,42 +13,47 @@
 
 Voxora 是一个没有运行时依赖的 Web Component。你可以把它放进语音助手、听写工具或聊天界面，接入已有的语音识别服务。只有文字时，组件也能跟随输入节奏生成动画。
 
-![同一句话的字符和点阵两种渲染效果](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
-
 ## 快速开始
 
-下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js)，放在 HTML 文件旁边，通过本地 HTTP 服务打开页面。
+**交给 Agent** · 复制下面这一句话，在你的项目里发给编程助手。
+
+```text
+请按 https://garfield-wuu.github.io/Voxora/llms.txt 为当前项目接入 Voxora 粒子字幕，自动匹配框架和包管理器，优先绑定现有文本流，没有就用输入框演示，运行验证后告诉我在哪里预览。
+```
+
+**先看效果** · 打开[在线演示](https://garfield-wuu.github.io/Voxora/)，在 Transcript 里输入一句话。展开 **Motion & colors**，调好颜色和动效，选择 **Agent 中文** 并点击 **Copy prompt**，就能把当前参数一起带走。
+
+![同一句话的字符和点阵两种渲染效果](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
+
+### 自己接入
+
+在项目目录里安装一次，然后选 [React](#react)、[Vue](#vue) 或下面的原生 JavaScript 示例。
+
+```sh
+npm install voxora@^0.2.0
+```
+
+如果镜像还没有同步 [v0.2.0](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.0)，可以下载 `voxora-0.2.0.tgz`，执行 `npm install ./voxora-0.2.0.tgz`。
+
+把这段代码粘贴到打包项目的浏览器入口。启动应用，输入文字，就能看到粒子聚成字幕。无需麦克风或 API 密钥。
+
+```js
+import 'voxora'
+
+const input = document.createElement('input')
+input.placeholder = '试着输入一句话'
+const caption = document.createElement('voxora-caption')
+caption.theme = 'frost'
+input.oninput = () => { caption.transcript = input.value }
+document.body.append(input, caption)
+```
+
+如果已有语音识别或聊天消息流，每次把**当前完整句子**传给 `transcript`。纯 HTML 项目可跳过安装，下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) 放在页面旁，通过 HTTP 打开下面的 HTML。
 
 ```html
 <script type="module" src="./voxora.js"></script>
-<voxora-caption variant="dots" transcript="晚风吹过屋顶，城市的灯一盏一盏亮起来。"></voxora-caption>
+<voxora-caption theme="frost" transcript="Hello, Voxora."></voxora-caption>
 ```
-
-React、Vue 和原生打包项目都使用同一个 npm 包。
-
-```sh
-npm install voxora
-```
-
-```ts
-import 'voxora'
-
-const caption = document.createElement('voxora-caption')
-caption.variant = 'ascii'
-document.body.append(caption)
-
-// 在每次收到中间结果或最终结果时传入完整文本
-function onTranscript(text: string) {
-  caption.transcript = text
-}
-
-// 可选。收到单声道 PCM 采样时调用
-function onAudio(samples: Float32Array) {
-  caption.pushAudio(samples)
-}
-```
-
-模块导入时会自动注册组件。使用服务端渲染框架时，请在客户端挂载后导入。
 
 ## React
 

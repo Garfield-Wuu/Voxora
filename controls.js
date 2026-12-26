@@ -11,8 +11,16 @@ const names = {
 }
 const sliders = new Map()
 const colors = new Map()
+const guide =
+  'https://garfield-wuu.github.io/Voxora/llms.txt'
+let copyTimer
+let copyLabel
 function snippet() {
   const framework = $('framework').value
+  const agent = framework === 'Agent' || framework === 'zh'
+  clearTimeout(copyTimer)
+  copyLabel = agent ? 'Copy prompt' : 'Copy code'
+  $('copy').textContent = copyLabel
   const react = framework === 'React'
   const web = framework === 'HTML'
   const tag = web ? 'voxora-caption' : 'VoxoraCaption'
@@ -23,14 +31,28 @@ function snippet() {
   for (const [name, slider] of sliders) {
     if (slider.valueAsNumber === parameters[name][2]) continue
     const v = slider.value
-    attrs.push(
-      react ? name + '={' + v + '}' : (web ? '' : ':') + name + '="' + v + '"',
-    )
+    if (agent) attrs.push(name + '=' + v)
+    else
+      attrs.push(
+        react
+          ? name + '={' + v + '}'
+          : (web ? '' : ':') + name + '="' + v + '"',
+      )
   }
   const custom = {}
   for (const [key, picker] of colors) {
     if (picker.value !== themes[current][key])
       custom['--voxora-' + key] = picker.value
+  }
+  if (agent) {
+    for (const [key, value] of Object.entries(custom))
+      attrs.push(key + '=' + value)
+    const settings = attrs.join(', ')
+    $('code').textContent =
+      framework === 'zh'
+        ? `请按 ${guide} 为当前项目接入 Voxora 粒子字幕（${settings}），自动匹配框架和包管理器，优先绑定现有文本流，没有就用输入框演示，运行验证后告诉我在哪里预览。`
+        : `Follow ${guide} to add Voxora particle captions (${settings}) using this app’s framework and package manager, bind the existing text stream or add a demo input, then verify the result and tell me where to preview it.`
+    return
   }
   if (Object.keys(custom).length) {
     attrs.push(
@@ -150,7 +172,8 @@ $('copy').onclick = async () => {
     getSelection().selectAllChildren($('code'))
     $('copy').textContent = 'Selected'
   }
-  setTimeout(() => ($('copy').textContent = 'Copy code'), 1600)
+  clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => ($('copy').textContent = copyLabel), 1600)
 }
 $('framework').onchange = $('style').onchange = snippet
 select('mono')

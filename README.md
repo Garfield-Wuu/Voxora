@@ -13,41 +13,47 @@
 
 Voxora is a browser-native Web Component. Give it text from your speech recognizer, a chat stream, or a text field. Add audio samples if you want the motion to follow a real voice. The component has zero runtime dependencies.
 
+## Quick Start
+
+**Using a coding agent?** Copy this one line into a chat with your project open.
+
+```text
+Follow https://garfield-wuu.github.io/Voxora/llms.txt to add Voxora particle captions using this app’s framework and package manager, bind the existing text stream or add a demo input, then verify the result and tell me where to preview it.
+```
+
+**Try it first.** Type in the [playground](https://garfield-wuu.github.io/Voxora/). Open **Motion & colors**, tune the preview, then choose **Agent** and click **Copy prompt** to take your settings with you.
+
 ![Two Voxora components rendering the same phrase in ASCII and dots](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
 
-## Quick start
+### Add it yourself
 
-Download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) and put it next to your HTML file. Serve the directory with a local web server.
-
-```html
-<script type="module" src="./voxora.js"></script>
-
-<voxora-caption
-  variant="dots"
-  transcript="Find a quiet place to watch the sunrise tomorrow."
-></voxora-caption>
-```
-
-Install the package for React, Vue or a vanilla bundler project.
+Install once, then choose [React](#react), [Vue](#vue) or the browser example below.
 
 ```sh
-npm install voxora
+npm install voxora@^0.2.0
 ```
 
-```ts
-import 'voxora'
+If your registry has not synced [v0.2.0](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.0), download `voxora-0.2.0.tgz` and run `npm install ./voxora-0.2.0.tgz`.
 
-const caption = document.createElement('voxora-caption')
-caption.variant = 'ascii'
-document.body.append(caption)
+Paste this into your browser entry module and start the app. Type in the input to see particles form words. No microphone or API key needed.
+
+```js
+import 'voxora'
 
 const input = document.createElement('input')
 input.placeholder = 'Type a sentence'
+const caption = document.createElement('voxora-caption')
+caption.theme = 'frost'
 input.oninput = () => { caption.transcript = input.value }
-document.body.append(input)
+document.body.append(input, caption)
 ```
 
-The import registers the element. In server-rendered apps, load the module on the client after mount.
+Already streaming text? Pass the **full current sentence** to `transcript` on every update. For plain HTML, skip npm, download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) beside your page and serve this HTML over HTTP.
+
+```html
+<script type="module" src="./voxora.js"></script>
+<voxora-caption theme="frost" transcript="Hello, Voxora."></voxora-caption>
+```
 
 ## React
 

@@ -1,0 +1,56 @@
+# Add Voxora to an existing app
+
+Voxora renders animated captions in the browser. Text alone works. Keep the existing app's layout, package manager and source of text. No account, microphone permission, model download or new server is needed.
+
+## Install once
+
+In the target app workspace, add `voxora@^0.2.0` with its package manager. For example, run `npm install voxora@^0.2.0`. Choose **one** adapter based on the installed framework. The adapters ship in the same package. Keep the app's framework version.
+
+If the registry cannot resolve 0.2.0, install the official release archive with `npm install https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora-0.2.0.tgz`.
+
+### React 18 or 19
+
+Use this component where the app already shows its transcript. In Next.js App Router, keep the client boundary around the interactive component.
+
+```tsx
+'use client'
+import { VoxoraCaption } from 'voxora/react'
+
+export function Caption({ text }: { text: string }) {
+  return <VoxoraCaption transcript={text} theme="frost" variant="dots" />
+}
+```
+
+### Vue 3.5+
+
+```vue
+<script setup lang="ts">
+import { VoxoraCaption } from 'voxora/vue'
+defineProps<{ text: string }>()
+</script>
+
+<template>
+  <VoxoraCaption :transcript="text" theme="frost" variant="dots" />
+</template>
+```
+
+### Other browser apps
+
+With a bundler, import `'voxora'` in the client entry point and run this after the target container mounts. In plain HTML, skip npm and load [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) locally with `<script type="module" src="./voxora.js"></script>` and use `<voxora-caption>` directly.
+
+```js
+import 'voxora'
+
+const caption = document.createElement('voxora-caption')
+caption.theme = 'frost'
+document.body.append(caption)
+caption.transcript = 'Hello, Voxora.'
+```
+
+## Connect and verify
+
+1. Update the same component with the **full current sentence**, including partial results. Accumulate token deltas before passing them in. Replace the text on corrections. Keep the component key stable.
+2. If there is no stream, bind a text input to the caption for a working preview. Only call `pushAudio(samples)` if the app already provides mono Float32 PCM in the range −1 to 1. Audio drives the wave. The app supplies the words.
+3. Use the requested [theme and motion settings](https://github.com/Garfield-Wuu/Voxora#themes-and-motion). Pass numbers as JSX expressions in React, bound props in Vue or attributes in HTML. Apply CSS variables to the component itself.
+4. Run the app's build or type check. In a browser, try “Hello” → “Hello there” → “Hello world”. Check that the caption ends on “Hello world” without duplicating the prefix or clipping on mobile. Reduced motion shows settled text immediately.
+5. Report the preview route, files changed and checks actually run. Mention any checks that could not run.

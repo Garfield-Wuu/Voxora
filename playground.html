@@ -82,10 +82,10 @@ main> .row .buttons button{font-size:14px;padding-inline:11px}
 <div id="colors"></div>
 <div class="row">
 <div class="buttons">
-<select aria-label="Code format" id="framework"><option>HTML</option><option>React</option><option>Vue</option></select>
+<select aria-label="Export format" id="framework"><option>Agent</option><option value="zh">Agent 中文</option><option>HTML</option><option>React</option><option>Vue</option></select>
 <select aria-label="Code variant" id="style"><option value="dots">Dots</option><option value="ascii">ASCII</option></select>
 </div>
-<div class="buttons"><button id="defaults">Reset</button><button id="copy">Copy code</button></div>
+<div class="buttons"><button id="defaults">Reset</button><button id="copy" aria-live="polite">Copy prompt</button></div>
 </div>
 <pre id="code" tabindex="0"></pre>
 </details>
