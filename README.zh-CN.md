@@ -29,7 +29,7 @@
 
 把语音助手、聊天消息或输入框里的文字交给 **Voxora**，看点阵或 ASCII 字符从波峰跃起，聚成字幕。把“明天六点见”改成“明天七点见”，只有后半句会重新聚拢。接入音频，波峰还会跟着说话的节奏起伏。
 
-基于原生 Web Component，运行时零依赖。[v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1) 核心脚本经 gzip 压缩后为 **5.1 KiB**。
+基于原生 Web Component，运行时零依赖。[v0.2.2](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.2) 核心脚本经 gzip 压缩后为 **5.1 KiB**。
 
 ## 快速开始
 

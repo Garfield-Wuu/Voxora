@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Updated both READMEs with an animated cover, a reduced-motion poster, linked badges and shortcuts to the playground, framework examples and agent guide.
+- Added Duo to the online and offline playgrounds. Compare Frost ASCII with Ember dots, adjust each palette and export the selected style as code or an agent prompt.
+- Kept the component API, runtime dependencies and rendering unchanged.
+
 ## 0.2.1
 
 - Put a one-line coding agent prompt and a runnable Quick Start in both READMEs.

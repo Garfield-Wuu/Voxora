@@ -29,7 +29,7 @@
 
 Give **Voxora** a line of text from a voice assistant, a chat stream or a text field. A wave of dots or ASCII characters builds the caption as you type. Change “meet at six” to “meet at noon” and only the ending moves. Add audio samples to follow the speaker’s rhythm.
 
-One Web Component, zero runtime dependencies. The core is **5.1 KiB gzipped** in [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1).
+One Web Component, zero runtime dependencies. The core is **5.1 KiB gzipped** in [v0.2.2](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.2).
 
 ## Quick Start
 
