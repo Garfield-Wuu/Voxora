@@ -1,5 +1,16 @@
 const { themes, parameters } = customElements.get('voxora-caption')
-let current = 'mono'
+let selection = 'mono'
+function themeFor(variant) {
+  if (selection !== 'duo') return selection
+  return variant === 'ascii' ? 'frost' : 'ember'
+}
+function syncColors() {
+  const view = Array.from(captions).find((v) => v.variant === $('style').value)
+  for (const [key, picker] of colors) {
+    picker.value =
+      view.style.getPropertyValue('--voxora-' + key) || themes[view.theme][key]
+  }
+}
 const names = {
   density: 'Particles',
   speed: 'Speed',
@@ -11,11 +22,11 @@ const names = {
 }
 const sliders = new Map()
 const colors = new Map()
-const guide =
-  'https://garfield-wuu.github.io/Voxora/llms.txt'
+const guide = 'https://garfield-wuu.github.io/Voxora/llms.txt'
 let copyTimer
 let copyLabel
 function snippet() {
+  const current = themeFor($('style').value)
   const framework = $('framework').value
   const agent = framework === 'Agent' || framework === 'zh'
   clearTimeout(copyTimer)
@@ -96,18 +107,22 @@ function snippet() {
         '\n</template>'
 }
 function select(name) {
-  current = name
+  selection = name
+  $('variantHint').hidden = name !== 'duo'
   for (const btn of $('themes').children)
     btn.setAttribute('aria-pressed', String(btn.textContent === name))
-  for (const [key, picker] of colors) picker.value = themes[name][key]
   for (const view of captions) {
-    view.theme = name
+    view.theme = themeFor(view.variant)
     for (const key of colors.keys())
       view.style.removeProperty('--voxora-' + key)
   }
+  syncColors()
   snippet()
 }
-for (const [key, theme] of Object.entries(themes)) {
+for (const [key, theme] of Object.entries({
+  duo: { wave: 'linear-gradient(120deg,#73cdff 50%,#ff8356 50%)' },
+  ...themes,
+})) {
   const btn = document.createElement('button')
   btn.textContent = key
   btn.style.setProperty(
@@ -145,7 +160,8 @@ for (const key of Object.keys(themes.mono)) {
   picker.type = 'color'
   picker.oninput = () => {
     for (const view of captions)
-      view.style.setProperty('--voxora-' + key, picker.value)
+      if (selection !== 'duo' || view.variant === $('style').value)
+        view.style.setProperty('--voxora-' + key, picker.value)
     snippet()
   }
   label.append(picker, key)
@@ -175,5 +191,14 @@ $('copy').onclick = async () => {
   clearTimeout(copyTimer)
   copyTimer = setTimeout(() => ($('copy').textContent = copyLabel), 1600)
 }
-$('framework').onchange = $('style').onchange = snippet
-select('mono')
+$('framework').onchange = snippet
+$('style').onchange = () => {
+  syncColors()
+  snippet()
+}
+select('duo')
+function revealSettings() {
+  if (location.hash === '#settings') $('settings').open = true
+}
+window.addEventListener('hashchange', revealSettings)
+revealSettings()

@@ -192,3 +192,34 @@ test('agent prompts export settings in one sentence without transcript data', as
   assert.equal(await p.textContent('#copy'), 'Copy code')
   assert.match(await p.textContent('#code'), /<voxora-caption/)
 })
+
+test('Duo exports one real theme at a time and preserves independent overrides', async (t) => {
+  const p = await open(t, 390)
+  await p.goto(url + '#settings')
+  const views = p.locator('voxora-caption')
+  await p.waitForSelector('#colors input')
+  assert.deepEqual(
+    await views.evaluateAll((els) => els.map((el) => el.theme)),
+    ['frost', 'ember'],
+  )
+  assert.match(await p.textContent('#code'), /theme="ember"/)
+  const wave = p.locator('#colors input').nth(3)
+  await wave.fill('#e312ab')
+  assert.deepEqual(
+    await views.evaluateAll((els) =>
+      els.map((el) => el.style.getPropertyValue('--voxora-wave')),
+    ),
+    ['', '#e312ab'],
+  )
+  await p.selectOption('#style', 'ascii')
+  assert.equal(await wave.inputValue(), '#67c7fa')
+  assert.match(await p.textContent('#code'), /theme="frost"/)
+  assert.doesNotMatch(await p.textContent('#code'), /#e312ab|theme="duo"/)
+  await p.selectOption('#framework', 'React')
+  await p.selectOption('#style', 'dots')
+  assert.equal(await wave.inputValue(), '#e312ab')
+  assert.match(await p.textContent('#code'), /#e312ab/)
+  await p.click('#themes button:text("jade")')
+  assert.doesNotMatch(await p.textContent('#code'), /#e312ab/)
+  assert.equal(await p.isVisible('#variantHint'), false)
+})

@@ -1,41 +1,53 @@
-![Voxora · Voice in motion](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/cover.png)
+<p align="center">
+  <a href="https://garfield-wuu.github.io/Voxora/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/brand/poster.png">
+      <img width="100%" src="https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/brand/hero.gif" alt="Voxora · 橙色点阵和蓝色字符从波峰跃起，汇成字幕。点击进入在线演示。">
+    </picture>
+  </a>
+</p>
+
+<h3 align="center">让每一句字幕从声波里浮现。</h3>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/voxora">npm</a> ·
-  <a href="https://garfield-wuu.github.io/Voxora/"><b>在线体验</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/playground.html">下载离线演示</a> ·
+  <a href="https://www.npmjs.com/package/voxora"><img alt="npm version" src="https://img.shields.io/npm/v/voxora?label=npm&amp;color=ff805a&amp;logo=npm&amp;logoColor=ff805a&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/Garfield-Wuu/Voxora/ci.yml?branch=main&amp;label=CI&amp;color=71dfbb&amp;logo=githubactions&amp;logoColor=71dfbb&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="#react"><img alt="React 18 and 19" src="https://img.shields.io/badge/React-18%20%2F%2019-80dcff?logo=react&amp;logoColor=80dcff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="#vue"><img alt="Vue 3.5+" src="https://img.shields.io/badge/Vue-3.5%2B-72dfab?logo=vuedotjs&amp;logoColor=72dfab&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/src/index.ts"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-1c1b26?logo=typescript&amp;logoColor=78baff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-e5c2ff?logo=opensourceinitiative&amp;logoColor=e5c2ff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+</p>
+
+<p align="center">
+  <a href="https://garfield-wuu.github.io/Voxora/"><strong>在线体验 ↗</strong></a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#主题与动效">主题</a> ·
+  <a href="#组件接口">API</a> ·
+  <a href="https://garfield-wuu.github.io/Voxora/llms.txt">Agent</a> ·
   <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/README.md">English</a>
 </p>
 
-# Voxora
+把语音助手、聊天消息或输入框里的文字交给 **Voxora**，看点阵或 ASCII 字符从波峰跃起，聚成字幕。把“明天六点见”改成“明天七点见”，只有后半句会重新聚拢。接入音频，波峰还会跟着说话的节奏起伏。
 
-**让说话的节奏变成看得见的文字。** 声音响起，字符或点阵随音量起伏。每当识别出新的字，粒子就从峰顶飞出，落在对应的笔画上。
-
-Voxora 是一个没有运行时依赖的 Web Component。你可以把它放进语音助手、听写工具或聊天界面，接入已有的语音识别服务。只有文字时，组件也能跟随输入节奏生成动画。
+基于原生 Web Component，运行时零依赖。[v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1) 核心脚本经 gzip 压缩后为 **5.1 KiB**。
 
 ## 快速开始
 
-**交给 Agent** · 复制下面这一句话，在你的项目里发给编程助手。
+### 复制给你的编程 Agent
 
 ```text
 请按 https://garfield-wuu.github.io/Voxora/llms.txt 为当前项目接入 Voxora 粒子字幕，自动匹配框架和包管理器，优先绑定现有文本流，没有就用输入框演示，运行验证后告诉我在哪里预览。
 ```
 
-**先看效果** · 打开[在线演示](https://garfield-wuu.github.io/Voxora/)，在 Transcript 里输入一句话。展开 **Motion & colors**，调好颜色和动效，选择 **Agent 中文** 并点击 **Copy prompt**，就能把当前参数一起带走。
+想把调好的效果带进项目？打开[动效与配色](https://garfield-wuu.github.io/Voxora/#settings)，调整预览，选择 **Agent 中文** → **Copy prompt**。提示词只包含配置，不会带上你输入的字幕。
 
-![同一句话的字符和点阵两种渲染效果](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
-
-### 自己接入
-
-在项目目录里安装一次，然后选 [React](#react)、[Vue](#vue) 或下面的原生 JavaScript 示例。
+### 手动接入
 
 ```sh
 npm install voxora
 ```
 
-如果镜像还没有同步 [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1)，可以下载 `voxora-0.2.1.tgz`，执行 `npm install ./voxora-0.2.1.tgz`。
-
-把这段代码粘贴到打包项目的浏览器入口。启动应用，输入文字，就能看到粒子聚成字幕。无需麦克风或 API 密钥。
+选择 [React](#react)、[Vue](#vue)，或将下面的代码粘贴到打包项目的浏览器入口。启动应用，输入文字即可看到效果。
 
 ```js
 import 'voxora'
@@ -48,12 +60,19 @@ input.oninput = () => { caption.transcript = input.value }
 document.body.append(input, caption)
 ```
 
-如果已有语音识别或聊天消息流，每次把**当前完整句子**传给 `transcript`。纯 HTML 项目可跳过安装，下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora.js) 放在页面旁，通过 HTTP 打开下面的 HTML。
+<details>
+<summary><strong>纯 HTML 与离线预览</strong></summary>
+
+如果已有语音识别或聊天消息流，每次把**当前完整句子**传给 `transcript`。纯 HTML 项目可跳过安装，下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/latest/download/voxora.js) 放在页面旁，通过 HTTP 打开下面的 HTML。
 
 ```html
 <script type="module" src="./voxora.js"></script>
 <voxora-caption theme="frost" transcript="Hello, Voxora."></voxora-caption>
 ```
+
+**离线体验** · [下载单文件演示](https://github.com/Garfield-Wuu/Voxora/releases/latest/download/playground.html)，双击即可在浏览器中打开。
+
+</details>
 
 ## React
 
@@ -93,6 +112,8 @@ React 18–19 和 Vue 3.5 均为可选依赖，按需导入对应入口。两个
 ## 主题与动效
 
 ![Mono, Frost, Ember, Jade, Paper and a custom color palette](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/themes.png)
+
+在线演示默认用 **Duo** 并排展示冷蓝字符和暖橙点阵。在导出菜单里选 **ASCII** 或 **Dots**，即可单独调整对应的配色并复制代码。
 
 内置 `mono`（默认）、`frost`、`ember`、`jade`、`paper` 五套主题。通过组件上的 CSS 变量可单独覆盖颜色。打开[在线演示](https://garfield-wuu.github.io/Voxora/)的 **Motion & colors** 调节参数并复制 HTML、React 或 Vue 代码。代码使用示例文本，不会复制你输入的转写内容。
 

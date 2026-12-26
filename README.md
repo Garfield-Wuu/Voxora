@@ -1,41 +1,53 @@
-![Voxora — Voice in motion](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/cover.png)
+<p align="center">
+  <a href="https://garfield-wuu.github.io/Voxora/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/brand/poster.png">
+      <img width="100%" src="https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/brand/hero.gif" alt="Voxora · Orange dots and blue ASCII characters rise from a wave and form captions. Open the playground.">
+    </picture>
+  </a>
+</p>
+
+<h3 align="center">Live captions that rise from a wave of particles.</h3>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/voxora">npm</a> ·
-  <a href="https://garfield-wuu.github.io/Voxora/"><b>Try it live</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/playground.html">Download the playground</a> ·
+  <a href="https://www.npmjs.com/package/voxora"><img alt="npm version" src="https://img.shields.io/npm/v/voxora?label=npm&amp;color=ff805a&amp;logo=npm&amp;logoColor=ff805a&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/Garfield-Wuu/Voxora/ci.yml?branch=main&amp;label=CI&amp;color=71dfbb&amp;logo=githubactions&amp;logoColor=71dfbb&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="#react"><img alt="React 18 and 19" src="https://img.shields.io/badge/React-18%20%2F%2019-80dcff?logo=react&amp;logoColor=80dcff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="#vue"><img alt="Vue 3.5+" src="https://img.shields.io/badge/Vue-3.5%2B-72dfab?logo=vuedotjs&amp;logoColor=72dfab&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/src/index.ts"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-1c1b26?logo=typescript&amp;logoColor=78baff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+  <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-e5c2ff?logo=opensourceinitiative&amp;logoColor=e5c2ff&amp;style=flat&amp;labelColor=1c1b26" /></a>
+</p>
+
+<p align="center">
+  <a href="https://garfield-wuu.github.io/Voxora/"><strong>Playground ↗</strong></a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#themes-and-motion">Themes</a> ·
+  <a href="#component-api">API</a> ·
+  <a href="https://garfield-wuu.github.io/Voxora/llms.txt">Agent</a> ·
   <a href="https://github.com/Garfield-Wuu/Voxora/blob/main/README.zh-CN.md">简体中文</a>
 </p>
 
-# Voxora
+Give **Voxora** a line of text from a voice assistant, a chat stream or a text field. A wave of dots or ASCII characters builds the caption as you type. Change “meet at six” to “meet at noon” and only the ending moves. Add audio samples to follow the speaker’s rhythm.
 
-**Turn streaming captions into moving type.** As someone speaks, a field of dots or ASCII characters rises with the sound. Particles lift off the crest and settle into the letters of the transcript.
-
-Voxora is a browser-native Web Component. Give it text from your speech recognizer, a chat stream, or a text field. Add audio samples if you want the motion to follow a real voice. The component has zero runtime dependencies.
+One Web Component, zero runtime dependencies. The core is **5.1 KiB gzipped** in [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1).
 
 ## Quick Start
 
-**Using a coding agent?** Copy this one line into a chat with your project open.
+### Give this to your coding agent
 
 ```text
 Follow https://garfield-wuu.github.io/Voxora/llms.txt to add Voxora particle captions using this app’s framework and package manager, bind the existing text stream or add a demo input, then verify the result and tell me where to preview it.
 ```
 
-**Try it first.** Type in the [playground](https://garfield-wuu.github.io/Voxora/). Open **Motion & colors**, tune the preview, then choose **Agent** and click **Copy prompt** to take your settings with you.
+Want a specific look? Open [Motion & colors](https://garfield-wuu.github.io/Voxora/#settings), tune the preview, then choose **Agent** → **Copy prompt**. The prompt includes your settings and leaves out your transcript.
 
-![Two Voxora components rendering the same phrase in ASCII and dots](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
-
-### Add it yourself
-
-Install once, then choose [React](#react), [Vue](#vue) or the browser example below.
+### Install it yourself
 
 ```sh
 npm install voxora
 ```
 
-If your registry has not synced [v0.2.1](https://github.com/Garfield-Wuu/Voxora/releases/tag/v0.2.1), download `voxora-0.2.1.tgz` and run `npm install ./voxora-0.2.1.tgz`.
-
-Paste this into your browser entry module and start the app. Type in the input to see particles form words. No microphone or API key needed.
+Choose [React](#react), [Vue](#vue) or paste this into your browser entry module. Start typing to see the particles move.
 
 ```js
 import 'voxora'
@@ -48,12 +60,19 @@ input.oninput = () => { caption.transcript = input.value }
 document.body.append(input, caption)
 ```
 
-Already streaming text? Pass the **full current sentence** to `transcript` on every update. For plain HTML, skip npm, download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.1/voxora.js) beside your page and serve this HTML over HTTP.
+<details>
+<summary><strong>Plain HTML and offline preview</strong></summary>
+
+Already streaming text? Pass the **full current sentence** to `transcript` on every update. For plain HTML, skip npm, download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/latest/download/voxora.js) beside your page and serve this HTML over HTTP.
 
 ```html
 <script type="module" src="./voxora.js"></script>
 <voxora-caption theme="frost" transcript="Hello, Voxora."></voxora-caption>
 ```
+
+**Offline** · [Download the standalone playground](https://github.com/Garfield-Wuu/Voxora/releases/latest/download/playground.html) and open it directly in a browser.
+
+</details>
 
 ## React
 
@@ -93,6 +112,8 @@ React 18–19 and Vue 3.5 are optional peers. Import only the adapter your app u
 ## Themes and motion
 
 ![Mono, Frost, Ember, Jade, Paper and a custom color palette](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/themes.png)
+
+The playground opens in **Duo** to compare Frost in ASCII with Ember in dots. Choose **ASCII** or **Dots** in the export menu to edit its colors and copy a matching snippet.
 
 Select `mono` (default), `frost`, `ember`, `jade` or `paper`. Override individual colors with CSS variables on the host. In the [playground](https://garfield-wuu.github.io/Voxora/), open **Motion & colors** to tune the look and copy HTML, React or Vue code. The snippet uses sample text so a private transcript stays out of the clipboard.
 
