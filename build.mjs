@@ -9,7 +9,10 @@ await build({
   outfile: 'dist/voxora.js',
 })
 const js = readFileSync('dist/voxora.js', 'utf8')
-const template = readFileSync('playground.html', 'utf8')
+const template = readFileSync('playground.html', 'utf8').replace(
+  '// controls',
+  () => readFileSync('controls.js', 'utf8'),
+)
 writeFileSync(
   'dist/playground.html',
   template.replace(
@@ -37,3 +40,24 @@ const local = readFileSync('dist/playground.html', 'utf8')
       readFileSync('examples/local/connect.js', 'utf8'),
   )
 writeFileSync('dist/local.html', local)
+
+// Share the same registration and class identity across framework entry points.
+await build({
+  entryPoints: ['src/react.ts', 'src/vue.ts'],
+  outdir: 'dist',
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  external: ['vue', 'react'],
+  plugins: [
+    {
+      name: 'share-core',
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\/index\.js$/ }, () => ({
+          path: './voxora.js',
+          external: true,
+        }))
+      },
+    },
+  ],
+})

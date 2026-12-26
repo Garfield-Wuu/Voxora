@@ -1,12 +1,32 @@
+import {
+  parameters,
+  themes,
+  keys,
+  readParameter,
+  type Theme,
+} from './options.js'
+export {
+  themes,
+  parameters,
+  type Theme,
+  type CaptionOptions,
+  type Parameter,
+} from './options.js'
 import { LiveMotion } from './live.js'
-import { render } from './render.js'
+import { render, palette } from './render.js'
 
 /** Visualizes the current hypothesis from any streaming recognizer. */
-export class VoxoraCaption extends HTMLElement {
+export class VoxoraCaption extends (globalThis.HTMLElement ??
+  (class {} as typeof HTMLElement)) {
+  static readonly themes = themes
+  static readonly parameters = parameters
   static observedAttributes = [
     'variant',
     'transcript',
-    'density',
+    'theme',
+    'class',
+    'style',
+    ...keys,
     'paused',
     'placeholder',
   ]
@@ -29,7 +49,13 @@ export class VoxoraCaption extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' })
     const style = document.createElement('style')
     style.textContent = `
-      :host{display:block;overflow:hidden;background:var(--voxora-background,#1d1d1d);border-radius:var(--voxora-radius,24px)}
+      :host{display:block;overflow:hidden;background:var(--voxora-background,var(--preset-bg,#1d1d1d));border-radius:var(--voxora-radius,24px)}
+      ${Object.entries(themes)
+        .map(
+          ([name, v]) =>
+            `:host([theme="${name}"]){--preset-bg:${v.background}}`,
+        )
+        .join('')}
       :host([hidden]){display:none}
       canvas{display:block;width:100%;aspect-ratio:586/181}
       span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -63,6 +89,13 @@ export class VoxoraCaption extends HTMLElement {
   set variant(value: 'ascii' | 'dots') {
     this.setAttribute('variant', value)
   }
+  get theme(): Theme {
+    const key = this.getAttribute('theme') ?? ''
+    return Object.hasOwn(themes, key) ? (key as Theme) : 'mono'
+  }
+  set theme(name: Theme) {
+    this.setAttribute('theme', name)
+  }
   get paused() {
     return this.hasAttribute('paused')
   }
@@ -86,6 +119,7 @@ export class VoxoraCaption extends HTMLElement {
   ) {
     if (old === value) return
     if (name === 'transcript') {
+      this.motion.flight = readParameter(this, 'flight')
       this.accessible.textContent = this.transcript
       this.motion.update(this.transcript)
     }
@@ -101,7 +135,12 @@ export class VoxoraCaption extends HTMLElement {
     this.paint()
   }
   private paint() {
-    render(this.context, this.motion, this.variant === 'ascii')
+    render(
+      this.context,
+      this.motion,
+      this.variant === 'ascii',
+      palette(this, this.theme, this.motion.glow),
+    )
   }
   private stop() {
     cancelAnimationFrame(this.request)
@@ -110,10 +149,7 @@ export class VoxoraCaption extends HTMLElement {
   }
   private sync = () => {
     this.motion.hint = this.getAttribute('placeholder') ?? 'Listening…'
-    const density = Number(this.getAttribute('density') ?? 1)
-    this.motion.density = Number.isFinite(density)
-      ? Math.min(3, Math.max(0, density))
-      : 1
+    for (const key of keys) this.motion[key] = readParameter(this, key)
     if (this.media.matches) this.motion.settle()
     if (
       !this.isConnected ||
@@ -137,7 +173,10 @@ export class VoxoraCaption extends HTMLElement {
   }
 }
 
-if (!customElements.get('voxora-caption'))
+if (
+  typeof customElements !== 'undefined' &&
+  !customElements.get('voxora-caption')
+)
   customElements.define('voxora-caption', VoxoraCaption)
 declare global {
   interface HTMLElementTagNameMap {

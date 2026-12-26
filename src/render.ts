@@ -1,34 +1,84 @@
 import { font, type LiveMotion, type Point } from './live.js'
 import { clamp, ease, random } from './math.js'
 const chars = ['.,:;i!', '1j{}[]rt', 'xuvmwdbo', '8B8MW%$&#S']
-const white = '#fafafa'
+import { themes, type Theme } from './options.js'
+type Ink = {
+  wave: string
+  particle: string
+  text: string
+  muted: string
+  glow: number
+  waveLight: HTMLCanvasElement
+  particleLight: HTMLCanvasElement
+}
+const sprites = new Map<string, HTMLCanvasElement>()
+function sprite(color: string) {
+  const previous = sprites.get(color)
+  if (previous) return previous
+  const light = document.createElement('canvas')
+  light.width = light.height = 64
+  const pen = light.getContext('2d')!
+  const halo = pen.createRadialGradient(32, 32, 0, 32, 32, 32)
+  halo.addColorStop(0, 'white')
+  halo.addColorStop(0.33, '#ffffff55')
+  halo.addColorStop(1, '#ffffff00')
+  pen.fillStyle = halo
+  pen.fillRect(0, 0, 64, 64)
+  pen.globalCompositeOperation = 'source-in'
+  pen.fillStyle = color
+  pen.fillRect(0, 0, 64, 64)
+  if (sprites.size >= 24) sprites.delete(sprites.keys().next().value!)
+  sprites.set(color, light)
+  return light
+}
+export function palette(el: HTMLElement, theme: Theme, glow: number): Ink {
+  const computed = getComputedStyle(el)
+  const read = (k: 'wave' | 'particle' | 'text' | 'muted') => {
+    const color = computed.getPropertyValue('--voxora-' + k).trim()
+    return color && CSS.supports('color', color) ? color : themes[theme][k]
+  }
+  const wave = read('wave'),
+    particle = read('particle')
+  return {
+    text: read('text'),
+    muted: read('muted'),
+    wave,
+    particle,
+    glow,
+    waveLight: sprite(wave),
+    particleLight: sprite(particle),
+  }
+}
 type Ctx = CanvasRenderingContext2D
-// Pre-render a soft light sprite. No per-particle shadow filters on the hot path.
-const light = document.createElement('canvas')
-light.width = light.height = 64
-const pen = light.getContext('2d')!
-const halo = pen.createRadialGradient(32, 32, 0, 32, 32, 32)
-halo.addColorStop(0, '#fff')
-halo.addColorStop(0.33, '#ffffff55')
-halo.addColorStop(1, '#ffffff00')
-pen.fillStyle = halo
-pen.fillRect(0, 0, 64, 64)
-function glow(c: Ctx, x: number, y: number, r: number, strength: number) {
+function glow(
+  c: Ctx,
+  light: HTMLCanvasElement,
+  x: number,
+  y: number,
+  r: number,
+  strength: number,
+) {
   c.globalAlpha = clamp(strength)
   c.drawImage(light, x - r, y - r, r * 2, r * 2)
 }
-function circle(c: Ctx, x: number, y: number, r: number, color = white) {
+function circle(c: Ctx, x: number, y: number, r: number, color: string) {
   c.fillStyle = color
   c.beginPath()
   c.arc(x, y, r, 0, Math.PI * 2)
   c.fill()
 }
-function terrain(c: Ctx, f: number, ascii: boolean, live: LiveMotion) {
+function terrain(
+  c: Ctx,
+  f: number,
+  ascii: boolean,
+  live: LiveMotion,
+  ink: Ink,
+) {
   const dy = ascii ? 11.03 : 6.72
   c.font = '11px Menlo, monospace'
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.fillStyle = white
+  c.fillStyle = ink.wave
   for (let i = -36; i <= 36; i++) {
     const x = 360.18 + i * 6.72
     const h = live.height(x)
@@ -52,7 +102,14 @@ function terrain(c: Ctx, f: number, ascii: boolean, live: LiveMotion) {
                 group.length,
             )
           ]
-        glow(c, x, y, 14, 0.181 * edge * (0.5 + 0.5 * power))
+        glow(
+          c,
+          ink.waveLight,
+          x,
+          y,
+          14,
+          ink.glow * 0.181 * edge * (0.5 + 0.5 * power),
+        )
         c.globalAlpha = clamp(
           Math.sqrt(edge) * (0.63 + 0.24 * power) * (0.94 + 0.12 * noise),
         )
@@ -62,30 +119,37 @@ function terrain(c: Ctx, f: number, ascii: boolean, live: LiveMotion) {
         const edge = clamp(depth / 7)
         if (!edge && !lit) continue
         const strength = Math.max(edge, lit)
-        glow(c, x, y, 12, 0.056 * strength + 0.16 * lit)
+        glow(
+          c,
+          ink.waveLight,
+          x,
+          y,
+          12,
+          ink.glow * (0.056 * strength + 0.16 * lit),
+        )
         if (lit < 1) {
           c.globalAlpha = 0.64 * edge * (1 - lit)
-          circle(c, x, y - 1.12, 1.02)
-          circle(c, x, y + 1.12, 1.02)
+          circle(c, x, y - 1.12, 1.02, ink.wave)
+          circle(c, x, y + 1.12, 1.02, ink.wave)
         }
         if (lit > 0) {
           c.globalAlpha = lit
-          circle(c, x, y, 2.58)
+          circle(c, x, y, 2.58, ink.wave)
         }
       }
     }
   }
   c.globalAlpha = 1
 }
-function stream(c: Ctx, points: Point[]) {
+function stream(c: Ctx, points: Point[], ink: Ink) {
   for (const { x, y, vx, vy, alpha, r } of points) {
     const speed = Math.hypot(vx, vy)
     if (speed > 1) {
       const len = Math.min(0.68, 14 / speed)
       const trail = c.createLinearGradient(x, y, x - vx * len, y - vy * len)
-      trail.addColorStop(0, '#ffffff59')
+      trail.addColorStop(0, ink.particle)
       trail.addColorStop(1, '#ffffff00')
-      c.globalAlpha = alpha
+      c.globalAlpha = alpha * 0.35
       c.lineWidth = r * 1.45
       c.strokeStyle = trail
       c.beginPath()
@@ -93,20 +157,20 @@ function stream(c: Ctx, points: Point[]) {
       c.lineTo(x - vx * len, y - vy * len)
       c.stroke()
     }
-    glow(c, x, y, 7, 0.14 * alpha)
+    glow(c, ink.particleLight, x, y, 7, ink.glow * 0.14 * alpha)
     c.globalAlpha = alpha
-    circle(c, x, y, r + 0.055)
+    circle(c, x, y, r + 0.055, ink.particle)
   }
   c.globalAlpha = 1
 }
 
-function transcript(c: Ctx, t: number, live: LiveMotion) {
+function transcript(c: Ctx, t: number, live: LiveMotion, ink: Ink) {
   c.textAlign = 'left'
   c.font = font
   c.textBaseline = 'alphabetic'
-  c.fillStyle = '#808080'
+  c.fillStyle = ink.muted
   if (!live.glyphs.length) c.fillText(live.hint, 91, 178.8, 530)
-  c.fillStyle = '#fafafa'
+  c.fillStyle = ink.text
   for (const [word, x, y, width, begin, end] of live.labels) {
     if (t < begin) continue
     const ready = ease((t - end + 0.05) / 0.075)
@@ -116,7 +180,7 @@ function transcript(c: Ctx, t: number, live: LiveMotion) {
     // A halo around the incoming strokes falls away as the type locks.
     if (ready < 1) {
       c.globalAlpha = reveal * (1 - ready) * 0.63
-      c.shadowColor = '#fff'
+      c.shadowColor = ink.text
       c.shadowBlur = 5.6
       c.shadowOffsetX = c.canvas.width * 2
       c.fillText(word, -1172, 0)
@@ -141,13 +205,13 @@ function transcript(c: Ctx, t: number, live: LiveMotion) {
   c.globalAlpha = 1
 }
 
-export function render(c: Ctx, live: LiveMotion, ascii: boolean) {
+export function render(c: Ctx, live: LiveMotion, ascii: boolean, ink: Ink) {
   const scale = c.canvas.width / 586
   c.setTransform(scale, 0, 0, scale, -67 * scale, -136 * scale)
   c.clearRect(67, 136, 586, 182)
   c.save()
-  terrain(c, live.t * 60, ascii, live)
-  stream(c, live.points())
-  transcript(c, live.t, live)
+  terrain(c, live.t * 60, ascii, live, ink)
+  stream(c, live.points(), ink)
+  transcript(c, live.t, live, ink)
   c.restore()
 }

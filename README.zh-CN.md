@@ -1,8 +1,9 @@
-![Voxora · Voice in motion](docs/cover.png)
+![Voxora · Voice in motion](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/cover.png)
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/voxora">npm</a> ·
   <a href="https://garfield-wuu.github.io/Voxora/"><b>在线体验</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/playground.html">下载离线演示</a> ·
+  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/playground.html">下载离线演示</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -12,25 +13,25 @@
 
 Voxora 是一个没有运行时依赖的 Web Component。你可以把它放进语音助手、听写工具或聊天界面，接入已有的语音识别服务。只有文字时，组件也能跟随输入节奏生成动画。
 
-![同一句话的字符和点阵两种渲染效果](docs/preview.gif)
+![同一句话的字符和点阵两种渲染效果](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
 
 ## 快速开始
 
-下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/voxora.js)，放在 HTML 文件旁边，通过本地 HTTP 服务打开页面。
+下载 [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js)，放在 HTML 文件旁边，通过本地 HTTP 服务打开页面。
 
 ```html
 <script type="module" src="./voxora.js"></script>
 <voxora-caption variant="dots" transcript="晚风吹过屋顶，城市的灯一盏一盏亮起来。"></voxora-caption>
 ```
 
-使用打包工具的项目可以直接从 GitHub Release 安装。
+React、Vue 和原生打包项目都使用同一个 npm 包。
 
 ```sh
-npm install https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/garfield-wuu-voxora-0.1.0.tgz
+npm install voxora
 ```
 
 ```ts
-import '@garfield-wuu/voxora'
+import 'voxora'
 
 const caption = document.createElement('voxora-caption')
 caption.variant = 'ascii'
@@ -49,11 +50,75 @@ function onAudio(samples: Float32Array) {
 
 模块导入时会自动注册组件。使用服务端渲染框架时，请在客户端挂载后导入。
 
+## React
+
+```tsx
+import { useRef } from 'react'
+import { VoxoraCaption } from 'voxora/react'
+import type { VoxoraCaption as CaptionElement } from 'voxora'
+
+export function Caption({ text }: { text: string }) {
+  const view = useRef<CaptionElement>(null)
+  return (
+    <VoxoraCaption ref={view} transcript={text}
+      theme="frost" variant="dots" density={1.2} flight={0.42} />
+  )
+}
+```
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { VoxoraCaption, type VoxoraHandle } from 'voxora/vue'
+
+const text = ref('Let your voice find its own color.')
+const view = ref<VoxoraHandle | null>(null)
+</script>
+
+<template>
+  <VoxoraCaption ref="view" :transcript="text"
+    theme="jade" variant="ascii" :spread="1.15" />
+</template>
+```
+
+React 18–19 和 Vue 3.5 均为可选依赖，按需导入对应入口。两个封装支持服务端渲染，浏览器挂载后开始动画。React 通过 `view.current?.pushAudio(samples)` 传入音频，Vue 使用 `view.value?.pushAudio(samples)`。受控模式下调用 `reset()` 时也请清空父组件的文本。
+
+## 主题与动效
+
+![Mono, Frost, Ember, Jade, Paper and a custom color palette](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/themes.png)
+
+内置 `mono`（默认）、`frost`、`ember`、`jade`、`paper` 五套主题。通过组件上的 CSS 变量可单独覆盖颜色。打开[在线演示](https://garfield-wuu.github.io/Voxora/)的 **Motion & colors** 调节参数并复制 HTML、React 或 Vue 代码。代码使用示例文本，不会复制你输入的转写内容。
+
+```css
+voxora-caption {
+  --voxora-background: #21162c;
+  --voxora-wave: #bc87ed;
+  --voxora-particle: #ffcae5;
+  --voxora-text: #fbeaff;
+  --voxora-muted: #cbb3ce;
+  --voxora-radius: 20px;
+}
+```
+
+以下数值支持 HTML 属性和框架 props。超出范围时取最近的边界值。飞行时长对新发射的粒子生效，速度只影响视觉时间。
+
+| 参数 | 范围 | 默认值 | 用途 |
+| --- | --- | --- | --- |
+| `density` | 0–3 | 1 | 飞行粒子数量 |
+| `speed` | 0.25–2 | 1 | 动画速度 |
+| `amplitude` | 0–1.5 | 1 | 山峰高度 |
+| `spread` | 0.5–1.6 | 1 | 山峰宽度 |
+| `flight` | 0.15–1 | 0.47 | 粒子飞行基准时长（秒） |
+| `glow` | 0–2 | 1 | 粒子与山峰辉光 |
+| `sensitivity` | 0.25–4 | 1 | PCM 输入增益，文字模式下无效 |
+
 ## 让真实语音驱动动画
 
 下面这段动图用合成的普通话语音测试本地流式识别。说话还没结束，前几个字已经落在了屏幕上。
 
-![中文语音生成动态字幕](docs/speech.gif)
+![中文语音生成动态字幕](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/speech.gif)
 
 如果识别器把“打开客厅的灯”修正成“打开客厅的空调”，直接更新整句即可。组件会保留相同的前缀，重新生成变化部分。如果上游只返回新增片段，请先在应用侧拼接。
 
@@ -75,7 +140,6 @@ npm start
 | --- | --- | --- |
 | `transcript` | 空 | 当前完整文本，画面滚动显示最近两行 |
 | `variant` | `dots` | `dots` 点阵或 `ascii` 字符 |
-| `density` HTML 属性 | `1` | 飞行粒子密度，范围 0 到 3 |
 | `placeholder` HTML 属性 | `Listening…` | 等待输入时的占位文字 |
 | `paused` | 关闭 | 布尔属性，移除后继续播放 |
 | `pushAudio(samples)` | 可选 | 传入 −1 到 1 的单声道 Float32Array 采样 |
@@ -89,7 +153,7 @@ voxora-caption {
 }
 ```
 
-建议使用深色背景。组件为屏幕阅读器提供全文，遵循系统的减少动态效果设置，离开视口时暂停渲染。
+组件为屏幕阅读器提供全文，遵循系统的减少动态效果设置，离开视口时暂停渲染。
 
 ## 开发
 

@@ -1,8 +1,9 @@
-![Voxora — Voice in motion](docs/cover.png)
+![Voxora — Voice in motion](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/cover.png)
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/voxora">npm</a> ·
   <a href="https://garfield-wuu.github.io/Voxora/"><b>Try it live</b></a> ·
-  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/playground.html">Download the playground</a> ·
+  <a href="https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/playground.html">Download the playground</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
@@ -12,11 +13,11 @@
 
 Voxora is a browser-native Web Component. Give it text from your speech recognizer, a chat stream, or a text field. Add audio samples if you want the motion to follow a real voice. The component has zero runtime dependencies.
 
-![Two Voxora components rendering the same phrase in ASCII and dots](docs/preview.gif)
+![Two Voxora components rendering the same phrase in ASCII and dots](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/preview.gif)
 
 ## Quick start
 
-Download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/voxora.js) and put it next to your HTML file. Serve the directory with a local web server.
+Download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0.2.0/voxora.js) and put it next to your HTML file. Serve the directory with a local web server.
 
 ```html
 <script type="module" src="./voxora.js"></script>
@@ -27,14 +28,14 @@ Download [voxora.js](https://github.com/Garfield-Wuu/Voxora/releases/download/v0
 ></voxora-caption>
 ```
 
-For a bundler project, install the versioned package directly from GitHub Releases.
+Install the package for React, Vue or a vanilla bundler project.
 
 ```sh
-npm install https://github.com/Garfield-Wuu/Voxora/releases/download/v0.1.0/garfield-wuu-voxora-0.1.0.tgz
+npm install voxora
 ```
 
 ```ts
-import '@garfield-wuu/voxora'
+import 'voxora'
 
 const caption = document.createElement('voxora-caption')
 caption.variant = 'ascii'
@@ -47,6 +48,70 @@ document.body.append(input)
 ```
 
 The import registers the element. In server-rendered apps, load the module on the client after mount.
+
+## React
+
+```tsx
+import { useRef } from 'react'
+import { VoxoraCaption } from 'voxora/react'
+import type { VoxoraCaption as CaptionElement } from 'voxora'
+
+export function Caption({ text }: { text: string }) {
+  const view = useRef<CaptionElement>(null)
+  return (
+    <VoxoraCaption ref={view} transcript={text}
+      theme="frost" variant="dots" density={1.2} flight={0.42} />
+  )
+}
+```
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { VoxoraCaption, type VoxoraHandle } from 'voxora/vue'
+
+const text = ref('Let your voice find its own color.')
+const view = ref<VoxoraHandle | null>(null)
+</script>
+
+<template>
+  <VoxoraCaption ref="view" :transcript="text"
+    theme="jade" variant="ascii" :spread="1.15" />
+</template>
+```
+
+React 18–19 and Vue 3.5 are optional peers. Import only the adapter your app uses. Both adapters render the same tag on the server and animate after mounting. Call `view.current?.pushAudio(samples)` in React or `view.value?.pushAudio(samples)` in Vue. For a controlled reset, also set the parent text to an empty string.
+
+## Themes and motion
+
+![Mono, Frost, Ember, Jade, Paper and a custom color palette](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/themes.png)
+
+Select `mono` (default), `frost`, `ember`, `jade` or `paper`. Override individual colors with CSS variables on the host. In the [playground](https://garfield-wuu.github.io/Voxora/), open **Motion & colors** to tune the look and copy HTML, React or Vue code. The snippet uses sample text so a private transcript stays out of the clipboard.
+
+```css
+voxora-caption {
+  --voxora-background: #21162c;
+  --voxora-wave: #bc87ed;
+  --voxora-particle: #ffcae5;
+  --voxora-text: #fbeaff;
+  --voxora-muted: #cbb3ce;
+  --voxora-radius: 20px;
+}
+```
+
+Set the following numeric attributes or framework props. The renderer clamps values to the listed range. Flight duration applies to new particles. Speed changes visual time only.
+
+| Parameter | Range | Default | Effect |
+| --- | --- | --- | --- |
+| `density` | 0–3 | 1 | Flying particle count |
+| `speed` | 0.25–2 | 1 | Playback rate |
+| `amplitude` | 0–1.5 | 1 | Crest height |
+| `spread` | 0.5–1.6 | 1 | Crest width |
+| `flight` | 0.15–1 | 0.47 | Nominal travel time in seconds |
+| `glow` | 0–2 | 1 | Particle and crest glow |
+| `sensitivity` | 0.25–4 | 1 | PCM input gain, ignored in text mode |
 
 ## Connect a voice stream
 
@@ -66,7 +131,7 @@ function onAudio(samples: Float32Array) {
 
 The local demo below transcribes a synthetic Mandarin sentence as it plays. The first characters land while the speaker is still talking.
 
-![A Chinese transcript forming from live audio samples](docs/speech.gif)
+![A Chinese transcript forming from live audio samples](https://raw.githubusercontent.com/Garfield-Wuu/Voxora/main/docs/speech.gif)
 
 [Run the local speech example](examples/local/) to try a microphone or an audio file with an English/Chinese recognizer. It downloads a model on first use. The standalone playground uses text alone. The component never requests microphone access, stores recordings or sends network requests.
 
@@ -76,7 +141,6 @@ The local demo below transcribes a synthetic Mandarin sentence as it plays. The 
 | --- | --- | --- |
 | `transcript` attribute or property | Empty | Replace the current text. The display scrolls to the last two lines. |
 | `variant` attribute or property | `dots` | Choose `dots` or `ascii`. |
-| `density` attribute | `1` | Set flying particle density from 0 to 3. |
 | `placeholder` attribute | `Listening…` | Text shown before the first update. |
 | `paused` boolean attribute or property | Off | Freeze animation. Remove the attribute to resume. |
 | `pushAudio(samples)` | Optional | Feed mono Float32Array blocks in the range −1 to 1. Audio controls the crest, text controls the letters. |
@@ -90,7 +154,7 @@ voxora-caption {
 }
 ```
 
-Use a dark background for the white particles. The text alternative exposes the full current transcript through a status region. Reduced-motion mode renders settled text immediately. Offscreen instances suspend animation.
+The text alternative exposes the full current transcript through a status region. Reduced-motion mode renders settled text immediately. Offscreen instances suspend animation.
 
 ## Development
 

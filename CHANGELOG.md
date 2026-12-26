@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Switched the distribution name from @garfield-wuu/voxora to voxora. Update imports when moving from the 0.1.0 GitHub tarball.
+- Added React and Vue entry points with SSR support, typed props and imperative audio handles.
+- Added five themes, CSS color overrides and seven motion controls with live code generation.
+- Cached repeated glyph samples and kept existing text timing stable during flight adjustments.
+
 ## 0.1.0
 
 - Introduced `<voxora-caption>` with ASCII and dot-matrix renderers, streaming text revisions and optional PCM input.

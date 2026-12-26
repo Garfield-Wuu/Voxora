@@ -128,3 +128,41 @@ test('PCM input, audio decay, detach and reconnect', async (t) => {
   await p.waitForTimeout(850)
   assert((await energy()) < loud / 2)
 })
+
+test('presets, per-instance CSS, clamped tuning and snippet generation', async (t) => {
+  const p = await open(t, 375)
+  await p.click('#themes button:text("paper")')
+  await p.click('#settings summary')
+  const host = p.locator('voxora-caption').first()
+  assert.equal(
+    await host.evaluate((e) => getComputedStyle(e).backgroundColor),
+    'rgb(245, 243, 238)',
+  )
+  await p.fill('#flight', '0.75')
+  await p.fill('#colors input[type=color] >> nth=3', '#ffee22')
+  await p.selectOption('#framework', 'Vue')
+  const code = await p.textContent('#code')
+  assert.match(code, /voxora\/vue/)
+  assert.match(code, /:flight="0.75"/)
+  assert.match(code, /--voxora-wave: #ffee22/)
+  await p.selectOption('#framework', 'React')
+  assert.match(await p.textContent('#code'), /flight=\{0.75\}/)
+  await p.click('#defaults')
+  assert.equal(await host.getAttribute('theme'), 'mono')
+  assert.equal(await host.getAttribute('flight'), '0.47')
+  const values = await host.evaluate((el) => {
+    el.setAttribute('density', '99')
+    el.setAttribute('speed', 'oops')
+    el.setAttribute('amplitude', '-1')
+    el.style.setProperty('--voxora-particle', '#de1234')
+    el.theme = 'toString'
+    return [
+      el.motion.density,
+      el.motion.speed,
+      el.motion.amplitude,
+      el.theme,
+      document.body.scrollWidth,
+    ]
+  })
+  assert.deepEqual(values, [3, 1, 0, 'mono', 375])
+})

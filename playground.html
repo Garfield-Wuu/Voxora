@@ -12,9 +12,9 @@ header{height:84px;border-bottom:1px solid #272729}
 header b{font-size:25px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}
 header b:before{content:"";width:11px;height:11px;background:var(--accent);border-radius:50%}
 a{color:#ccc;text-decoration:none}a:hover{color:white;text-decoration:underline}
-h1{font-size:clamp(42px,6vw,78px);margin:7vh 0 12px;line-height:1.06;letter-spacing:-.047em;font-weight:550}
+h1{font-size:clamp(42px,6vw,78px);margin:4vh 0 12px;line-height:1.06;letter-spacing:-.047em;font-weight:550}
 p{color:#b2b2b7;max-width:620px;margin:0}
-section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:6vh 0 34px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:26px 0 28px}
 figure{margin:0;min-width:0}
 figcaption,footer,#notice,label{font:13px/1.5 ui-monospace,monospace;color:#a7a7ae}
 figcaption{margin:0 0 12px}figcaption span{color:#ddd}
@@ -32,6 +32,30 @@ input[type=range]{accent-color:var(--accent);width:126px;vertical-align:middle;m
 footer{border-top:1px solid #272729;padding:24px 0;margin-top:5vh;flex-wrap:wrap}
 output{color:#eee}
 @media(max-width:800px){section{grid-template-columns:1fr;gap:18px;margin:26px 0}header{height:64px}h1{margin:28px 0 10px}button{padding:9px 14px}.row{gap:20px}figcaption{margin-bottom:6px}footer{margin-top:22px}.buttons{gap:7px}}
+
+#themes{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+#themes button{border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:9px;text-transform:capitalize;font-size:14px}
+#themes button:before{content:'';background:var(--chip);border-radius:50%;display:block;width:12px;height:12px;border:1px solid #8886}
+#themes button[aria-pressed=true]{background:#28282b;border-color:#96969e}
+details{border-block:1px solid #313135;padding:14px 0}
+summary{cursor:pointer;font-size:15px;font-weight:550}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:14px 30px;margin:22px 0}
+.grid label,#colors label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid input{flex:1;min-width:40px;max-width:170px}
+.grid output{min-width:54px;text-align:right}
+#colors{display:flex;gap:18px 28px;flex-wrap:wrap;padding:14px 0}
+input[type=color]{border:0;padding:0;width:32px;height:32px;background:none;cursor:pointer}
+#code{font:13px/1.7 ui-monospace,monospace;background:#18181a;padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+select{background:#1d1d20;padding:9px;border-radius:9px;font:inherit}
+#notice{min-height:34px}
+@media(max-width:600px){#themes{gap:5px}#themes button{font-size:12px;padding:10px 8px;gap:6px}#themes button:before{width:9px;height:9px}#colors{gap:12px}}
+@media(max-width:490px){
+#themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#themes button{justify-content:center;flex-direction:column;gap:3px;padding:7px 0}
+#tune{display:none}
+#code{font-size:12px;padding:12px}
+main> .row .buttons button{font-size:14px;padding-inline:11px}
+}
 </style>
 <!--component-->
 </head>
@@ -40,7 +64,7 @@ output{color:#eee}
 <main>
 <h1>Voice in motion.</h1>
 <p>Watch particles turn into words. Edit the transcript to see how both styles respond to the same input.</p>
-<section aria-label="Caption previews">
+<div id="themes" role="group" aria-label="Color theme"></div><section aria-label="Caption previews">
 <figure><figcaption><span>01 / ASCII</span></figcaption><voxora-caption variant="ascii"></voxora-caption></figure>
 <figure><figcaption><span>02 / Dot matrix</span></figcaption><voxora-caption aria-hidden="true"></voxora-caption></figure>
 </section>
@@ -48,9 +72,23 @@ output{color:#eee}
 <input id="phrase" type="text" maxlength="220" autocomplete="off" value="Find a quiet place to watch the sunrise tomorrow.">
 <div class="row">
 <div class="buttons"><button id="replay">Replay</button><button id="pause">Pause</button><button id="sample">Next phrase</button><!--local--></div>
-<label>Particles<input id="density" type="range" min="0" max="3" value="1" step=".1"><output id="value">1.0×</output></label>
+<button id="tune" aria-controls="settings">Customize ↓</button>
 </div>
 <p id="notice" role="status">Text mode · No microphone or network access needed.</p>
+
+<details id="settings">
+<summary>Motion &amp; colors</summary>
+<div class="grid" id="sliders"></div>
+<div id="colors"></div>
+<div class="row">
+<div class="buttons">
+<select aria-label="Code format" id="framework"><option>HTML</option><option>React</option><option>Vue</option></select>
+<select aria-label="Code variant" id="style"><option value="dots">Dots</option><option value="ascii">ASCII</option></select>
+</div>
+<div class="buttons"><button id="defaults">Reset</button><button id="copy">Copy code</button></div>
+</div>
+<pre id="code" tabindex="0"></pre>
+</details>
 </main>
 <footer><span>Voxora / Web Component</span><a href="https://github.com/Garfield-Wuu/Voxora#quick-start">Integration guide ↗</a></footer>
 <script type="module">
@@ -74,12 +112,9 @@ phrase.addEventListener('compositionend',update)
 $('replay').onclick=replay
 $('sample').onclick=()=>{phrase.value=examples[++index%examples.length];replay()}
 $('pause').onclick=()=>pause(!captions[0].paused)
-$('density').oninput=e=>{
-  $('value').textContent=Number(e.target.value).toFixed(1)+'×'
-  for(const view of captions)view.setAttribute('density',e.target.value)
-}
 await customElements.whenDefined('voxora-caption')
 replay()
+// controls
 // local-input
 </script>
 </body>

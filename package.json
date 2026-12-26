@@ -1,7 +1,7 @@
 {
-  "name": "@garfield-wuu/voxora",
-  "version": "0.1.0",
-  "description": "A Web Component that turns streaming transcripts and audio into animated ASCII or dot-matrix captions.",
+  "name": "voxora",
+  "version": "0.2.0",
+  "description": "Streaming voice captions with particle animation for React, Vue and Web Components.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -11,12 +11,25 @@
   "files": [
     "dist/voxora.js",
     "dist/index.d.ts",
-    "README.zh-CN.md"
+    "dist/options.d.ts",
+    "README.zh-CN.md",
+    "dist/react.js",
+    "dist/react.d.ts",
+    "dist/vue.js",
+    "dist/vue.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/voxora.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -28,8 +41,39 @@
     "pages": "npm run build && node -e \"require('node:fs').copyFileSync('dist/playground.html','docs/index.html')\""
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "^0.27.0",
     "playwright": "1.66.1",
-    "typescript": "5.9.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "5.9.3",
+    "vue": "3.5.48"
+  },
+  "homepage": "https://garfield-wuu.github.io/Voxora/",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "react",
+    "vue",
+    "web-component",
+    "audio",
+    "captions",
+    "speech-recognition",
+    "voice-ui",
+    "particles"
+  ],
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "vue": ">=3.5 <4"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   }
 }

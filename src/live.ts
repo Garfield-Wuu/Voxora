@@ -9,14 +9,20 @@ export type Point = {
   alpha: number
 }
 export const font = '300 20px system-ui, sans-serif'
-const mask = document.createElement('canvas')
-mask.width = 80
-mask.height = 36
-const pen = mask.getContext('2d', { willReadFrequently: true })!
-pen.font = font
+let brush: CanvasRenderingContext2D | undefined
+function getBrush() {
+  if (!brush) {
+    const mask = document.createElement('canvas')
+    mask.width = 80
+    mask.height = 36
+    brush = mask.getContext('2d', { willReadFrequently: true })!
+    brush.font = font
+  }
+  return brush
+}
 const split = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const letters = (s: string) => Array.from(split.segment(s), (v) => v.segment)
-const width = (s: string) => pen.measureText(s).width
+const width = (s: string) => getBrush().measureText(s).width
 const gauss = (x: number) => Math.exp(-0.5 * x * x)
 type Glyph = {
   char: string
@@ -24,6 +30,7 @@ type Glyph = {
   row: number
   w: number
   start: number
+  duration: number
   seed: number
 }
 type Flight = {
@@ -36,7 +43,12 @@ type Flight = {
   sx?: number
   sy?: number
 }
+// Bound the cache so a stream of distinct Unicode glyphs cannot grow it indefinitely.
+const samples = new Map<string, number[][]>()
 function sample(ch: string) {
+  const cached = samples.get(ch)
+  if (cached) return cached
+  const pen = getBrush()
   pen.clearRect(0, 0, 80, 36)
   pen.fillText(ch, 4, 25)
   const bytes = pen.getImageData(0, 0, 80, 36).data
@@ -44,6 +56,8 @@ function sample(ch: string) {
   for (let i = 0; i < bytes.length / 4; i++)
     if (bytes[i * 4 + 3] > 82)
       candidates.push([(i % 80) - 3.5, Math.floor(i / 80) - 24.5])
+  if (samples.size >= 256) samples.delete(samples.keys().next().value!)
+  samples.set(ch, candidates)
   return candidates
 }
 
@@ -59,6 +73,9 @@ export class LiveMotion {
   amplitude = 1
   flight = 0.47
   density = 1
+  sensitivity = 1
+  speed = 1
+  glow = 1
   lastAudio = -10
   hint = 'Listening...'
 
@@ -79,7 +96,8 @@ export class LiveMotion {
       energy += samples[i] ** 2
       if (i) detail += (samples[i] - samples[i - 1]) ** 2
     }
-    const db = 10 * Math.log10(energy / samples.length + 1e-10)
+    const db =
+      10 * Math.log10((energy * this.sensitivity ** 2) / samples.length + 1e-10)
     this.target = Number.isFinite(db) ? clamp((db + 58) / 41) : 0
     this.tone = Number.isFinite(detail)
       ? clamp(Math.sqrt(detail / (energy + 1e-8)) * 2)
@@ -113,6 +131,7 @@ export class LiveMotion {
         x: 0,
         row: 0,
         start: next,
+        duration: this.flight,
         seed: ++this.serial * 101,
       }
       this.glyphs.push(g)
@@ -161,7 +180,7 @@ export class LiveMotion {
     }
   }
   step(dt: number) {
-    this.t += dt
+    this.t += dt * this.speed
     if (!this.typed && this.t - this.lastAudio > 0.14) this.target = 0
     if (this.typed)
       this.target = this.flights.length
@@ -187,7 +206,7 @@ export class LiveMotion {
     let bottom = 0
     for (const g of this.glyphs) if (g.start <= this.t + 0.03) bottom = g.row
     this.rows = Math.max(0, bottom - 1)
-    this.scroll = smooth(this.scroll, this.rows, 0.066)
+    this.scroll = smooth(this.scroll, this.rows, 0.066 * this.speed ** -0.5)
   }
   settle() {
     this.flights = []
@@ -208,7 +227,8 @@ export class LiveMotion {
     const h =
       tail * (10 + 2 * Math.sin(t * 3)) +
       this.level * (71 * core + 25 * tail + tail * ripple)
-    return Math.min(102, h * this.amplitude)
+    const ceiling = this.glyphs.at(-1)?.row ? 98 : 119
+    return Math.min(ceiling, h * this.amplitude)
   }
   light(seed: number, depth: number) {
     const phase = this.t * 2.35 + random(seed) * 12
@@ -227,7 +247,7 @@ export class LiveMotion {
     for (const g of this.glyphs) {
       const y = this.y(g)
       if (g.char === ' ' || y < 166 || y > 208 || g.start > this.t) continue
-      const arrival = g.start + this.flight * 0.82
+      const arrival = g.start + g.duration * 0.82
       result.push([g.char, g.x, y, g.w, arrival - 0.08, arrival + 0.26])
     }
     return result
@@ -253,7 +273,10 @@ export class LiveMotion {
         sy = p.sy!
       const u = clamp(age / p.flight)
       const bend = (random(seed + 421) - 0.5) * 87
-      const lift = 10 + random(seed + 100) * 33
+      const lift = Math.min(
+        10 + random(seed + 100) * 33,
+        Math.max(0, sy - ty) * 0.48,
+      )
       const jitter = (1 - ease((age - p.flight + 0.12) / 0.27)) * u
       const x =
         sx +
@@ -265,7 +288,7 @@ export class LiveMotion {
         (ty - sy) * u -
         u * (1 - u) * lift * 2 +
         jitter * 5 * Math.cos(seed + age * 15)
-      const rate = u < 1 ? 1 / (60 * p.flight) : 0
+      const rate = u < 1 ? this.speed / (60 * p.flight) : 0
       const alpha = ease(age / 0.04) * ease((p.flight + 0.19 - age) / 0.16)
       points.push({
         x,
